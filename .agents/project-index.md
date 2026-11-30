@@ -39,6 +39,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/submission_input_model.py (20 lines) - Post creation inputs and the optional video script review setting.
 - models/compliance/submission_model.py (598 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
+- models/compliance/text_suggestion_model.py (51 lines) - Per-change reviewer suggestions; creators decide each change independently.
 - models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - models/notifications/notification_model.py (34 lines) - notification model (notifications)
 - models/notifications/review_email_model.py (44 lines) - Small workflow records shared by email selection, scheduling and rendering.
@@ -74,6 +75,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - postgresql_db/schemas/setup_submissions_schema.py (302 lines) - Setup Content Submission Schema Creates content_submissions with their files, versions, review jobs and activity events, and (in developm...
 - postgresql_db/schemas/setup_teams_schema.py (40 lines) - Microsoft Teams direct messages: where each person's chat with the portal's bot is, so notifications can reach them there.
 - postgresql_db/schemas/submission_tables_schema.py (490 lines) - Submission table definitions, grouped by the feature records they store.
+- postgresql_db/schemas/text_suggestions_schema.py (8 lines) - Additive storage for versioned per-change text suggestions, serialized by the post row lock.
 - postgresql_db/schemas/video_footage_schema.py (12 lines) - Additive video-footage declaration and cached local disclosure scan.
 - postgresql_db/schemas/zenatech_brand_guideline.py (88 lines) - ZenaTech brand references transcribed from ZenaTech_Guideline.pdf (eight-page quick guide).
 - scripts/ai_safety_eval.py (193 lines) - AI safety evaluation: input screening, PII redaction, streamed redaction, model routing and the semantic cache's number guard, checked ag...

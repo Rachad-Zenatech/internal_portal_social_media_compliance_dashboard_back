@@ -13,11 +13,11 @@ to find the right file.
 | .agents/code-map/mcp_tools.md | 3 | 1 KB |
 | .agents/code-map/mcp_tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/mcp_tools__shared.md | 1 | 1 KB |
-| .agents/code-map/models__compliance.md | 30 | 18 KB |
+| .agents/code-map/models__compliance.md | 31 | 19 KB |
 | .agents/code-map/models__notifications.md | 2 | 1 KB |
 | .agents/code-map/models__shared.md | 3 | 2 KB |
 | .agents/code-map/postgresql_db.md | 2 | 2 KB |
-| .agents/code-map/postgresql_db__schemas.md | 29 | 7 KB |
+| .agents/code-map/postgresql_db__schemas.md | 30 | 7 KB |
 | .agents/code-map/scripts.md | 18 | 14 KB |
 | .agents/code-map/services__ai__core.md | 16 | 12 KB |
 | .agents/code-map/services__ai__observability.md | 7 | 5 KB |

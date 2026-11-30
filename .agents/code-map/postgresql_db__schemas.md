@@ -117,6 +117,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `_create_sentiment_records` (def) L416
 - `setup_submission_tables` (def) L479 - The original DDL batch remains atomic across the feature-specific statements.
 
+## postgresql_db/schemas/text_suggestions_schema.py (8 lines) - Additive storage for versioned per-change text suggestions, serialized by the post row lock.
+- `ensure_text_suggestions` (def) L4
+
 ## postgresql_db/schemas/video_footage_schema.py (12 lines) - Additive video-footage declaration and cached local disclosure scan.
 - `ensure_video_footage` (def) L4
 
