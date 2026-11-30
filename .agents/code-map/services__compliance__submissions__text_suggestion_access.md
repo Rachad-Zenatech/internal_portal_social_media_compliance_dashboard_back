@@ -4,5 +4,5 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/text_suggestion_access.py (16 lines) - Proposals use the feedback window; they never grant direct content-editing access.
-- `may_suggest_text` (def) L6
+## services/compliance/submissions/text_suggestion_access.py (12 lines) - Proposals use the feedback window; they never grant direct content-editing access.
+- `may_suggest_text` (def) L5

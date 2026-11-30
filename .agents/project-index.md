@@ -347,7 +347,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
 - services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
-- services/compliance/submissions/text_suggestion_access.py (16 lines) - Proposals use the feedback window; they never grant direct content-editing access.
+- services/compliance/submissions/text_suggestion_access.py (12 lines) - Proposals use the feedback window; they never grant direct content-editing access.
 - services/compliance/submissions/text_suggestion_alternatives.py (58 lines) - Keep overlapping proposals as attributed alternatives when the creator accepts an edit.
 - services/compliance/submissions/text_suggestion_diff.py (153 lines) - Safe, independent HTML text changes; structural edits are one atomic formatting suggestion.
 - services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.
