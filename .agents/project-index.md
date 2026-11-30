@@ -23,7 +23,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/flag_review_model.py (82 lines) - Reviewers' calls on automated compliance flags: dismissing a false alarm, with a reason.
 - models/compliance/image_provenance_model.py (19 lines) - Saved AI-image disclosure and whether the creator explicitly answered the question.
 - models/compliance/performance_model.py (119 lines) - Post performance: how published posts are doing on each platform, and whether the reaction is still positive.
-- models/compliance/post_approval_model.py (18 lines) - The suggestion window following the first approval of a post.
+- models/compliance/post_approval_model.py (20 lines) - The suggestion window following the first approval of a post.
 - models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - models/compliance/public_mood_model.py (381 lines) - Public mood: how people online currently feel about the topics a post touches (from social listening), and an AI reading of what that mea...
 - models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
@@ -324,7 +324,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/media_freshness.py (40 lines) - Check freshness follows media revisions, independently of post detail edits.
 - services/compliance/submissions/media_read_status.py (13 lines) - Unread media recorded in a submission's saved compliance check.
 - services/compliance/submissions/pending_check_recovery.py (179 lines) - Recover explicitly requested checks whose media finished before the pending result was saved.
-- services/compliance/submissions/post_approval_suggestions.py (105 lines) - Allow suggestions until the deadline without changing the first approval.
+- services/compliance/submissions/post_approval_suggestions.py (106 lines) - Allow suggestions until the deadline without changing the first approval.
 - services/compliance/submissions/post_steps_service.py (137 lines) - The five steps a creator works through, and how far each post has got.
 - services/compliance/submissions/post_text_review.py (158 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
 - services/compliance/submissions/request_coalescer.py (50 lines) - Short-lived request sharing for expensive submission-list reads.
@@ -349,7 +349,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
 - services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
-- services/compliance/submissions/text_suggestion_access.py (12 lines) - Proposals use the feedback window; they never grant direct content-editing access.
+- services/compliance/submissions/text_suggestion_access.py (17 lines) - Proposals use the feedback window; they never grant direct content-editing access.
 - services/compliance/submissions/text_suggestion_alternatives.py (58 lines) - Keep overlapping proposals as attributed alternatives when the creator accepts an edit.
 - services/compliance/submissions/text_suggestion_diff.py (153 lines) - Safe, independent HTML text changes; structural edits are one atomic formatting suggestion.
 - services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.

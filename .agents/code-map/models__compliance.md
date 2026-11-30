@@ -97,9 +97,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `PerformanceSummary` (class) L92
 - `PerformanceReport` (class) L106
 
-## models/compliance/post_approval_model.py (18 lines) - The suggestion window following the first approval of a post.
+## models/compliance/post_approval_model.py (20 lines) - The suggestion window following the first approval of a post.
 - `PostApprovalSuggestionFields` (class) L8
-- `PublishingAccess` (class) L14
+- `PublishingAccess` (class) L16
 
 ## models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - `PostTextSave` (class) L9
