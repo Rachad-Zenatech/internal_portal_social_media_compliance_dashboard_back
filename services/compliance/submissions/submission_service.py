@@ -1541,34 +1541,7 @@ async def submit_for_review(submission_id: UUID, user_id: UUID, confirm_repost: 
     return await get_submission(submission_id, user_id), _review_job(dict(job))
 
 
-# The Content Screener's tabs: content waiting on a reviewer, content waiting on its creator, and decided content.
-QUEUE_TAB_STATUSES = {
-    "review": ("IN_REVIEW",),
-    "sent_back": ("CHANGES_REQUESTED",),
-    "done": ("APPROVED", "REJECTED"),
-}
-# Decided content stays in the Screener's Done tab this long; the Content Portal keeps everything.
-DONE_DAYS = 30
-
-# When the latest version was decided (approved or sent back), for the Done tab's window and order.
-_DECIDED_AT = """(SELECT max(j.decided_at) FROM content_review_jobs j
-                  WHERE j.submission_id = s.id AND j.version_number = s.current_version)"""
-
-_QUEUE_ORDER = {
-    # Overdue first, then the soonest due; anything without a deadline after, oldest submission first.
-    "review": "s.due_at ASC NULLS LAST, s.submitted_at ASC",
-    "sent_back": "s.due_at ASC NULLS LAST, s.updated_at DESC",
-    "done": "decided_at DESC NULLS LAST, s.updated_at DESC",
-}
-
-
-def _queue_filter(tab: str) -> str:
-    statuses = ", ".join(f"'{st}'" for st in QUEUE_TAB_STATUSES[tab])
-    from .review_outcome import status_sql
-    cond = f"{status_sql()} IN ({statuses})"
-    if tab == "done":
-        cond += f" AND COALESCE({_DECIDED_AT}, s.updated_at) >= NOW() - INTERVAL '{DONE_DAYS} days'"
-    return cond
+from .feedback_queue import QUEUE_TAB_STATUSES, _DECIDED_AT, _QUEUE_ORDER, _queue_filter
 
 
 # What the dashboard's activity feed shows for each event (other events, like re-checks, are routine).
@@ -1685,6 +1658,8 @@ async def review_queue_counts(user_id: UUID, mine: bool = False) -> ReviewQueueC
     row = await fetch_one(
         f"""
         SELECT
+            count(*) FILTER (WHERE {_queue_filter("awaiting_feedback")}) AS awaiting_feedback,
+            count(*) FILTER (WHERE {_queue_filter("feedback_complete")}) AS feedback_complete,
             count(*) FILTER (WHERE {_queue_filter("review")}) AS review,
             count(*) FILTER (WHERE {_queue_filter("sent_back")}) AS sent_back,
             count(*) FILTER (WHERE {_queue_filter("done")}) AS done,

@@ -25,6 +25,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/post_approval_model.py (18 lines) - The suggestion window following the first approval of a post.
 - models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - models/compliance/public_mood_model.py (381 lines) - Public mood: how people online currently feel about the topics a post touches (from social listening), and an AI reading of what that mea...
+- models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
 - models/compliance/review_score_model.py (10 lines) - Effective review score fields shared by submission and review queue responses.
 - models/compliance/script_batch_model.py (139 lines) - Script batches: several scripts uploaded in one document, reviewed together, each becoming a post once approved.
 - models/compliance/script_doc_model.py (252 lines) - Script documents: scripts written from a template and reviewed live by several reviewers (see script_doc_service).
@@ -35,7 +36,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/source_trust_model.py (50 lines) - Models for people's calls on sources (does this claim match the page? is the page a good source?) and the standing a site earns from revi...
 - models/compliance/submission_event_model.py (14 lines) - Activity events returned with submission history.
 - models/compliance/submission_input_model.py (20 lines) - Post creation inputs and the optional video script review setting.
-- models/compliance/submission_model.py (610 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
+- models/compliance/submission_model.py (599 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - models/notifications/notification_model.py (34 lines) - notification model (notifications)
@@ -77,6 +78,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - scripts/ai_safety_eval.py (193 lines) - AI safety evaluation: input screening, PII redaction, streamed redaction, model routing and the semantic cache's number guard, checked ag...
 - scripts/brand_manual_download_eval.py (74 lines) - Brand downloads recover evicted files without exposing paths outside brand storage.
 - scripts/brand_manual_image_auth_eval.py (56 lines) - Browser link tokens may read manual artwork, while API and write access remain blocked.
+- scripts/feedback_queue_eval.py (62 lines) - Offline regressions for feedback queue SQL and its public API contract.
 - scripts/mood_ml.py (144 lines) - Offline tool for the public-mood decision model.
 - scripts/push_local_to_rds.py (159 lines) - Migrate the local Docker PostgreSQL database (or a .dump file) to AWS RDS.
 - scripts/review_handoff_eval.py (347 lines) - Offline deadline checks plus isolated PostgreSQL handoff/concurrency regressions.
@@ -143,6 +145,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/analytics/public_mood_snapshots.py (97 lines) - Background & inline snapshot refresh helpers for public_mood_service.
 - services/compliance/analytics/sentiment_service.py (221 lines) - Content Sentiment Analysis Service (Module A) - Compatibility Facade This module re-exports all constants, functions, classes and entry p...
 - services/compliance/analytics/zenatech_financial_scrape.py (249 lines) - Financial & company public-sentiment scraping definitions for ZenaTech (NASDAQ: ZENA).
+- services/compliance/evaluation/approval_context.py (19 lines) - Read built-in approval findings against the active Rule 26 in full context.
 - services/compliance/evaluation/army_context_review.py (38 lines) - Route Army mentions to Rule 4's AI review without treating a mention as a breach.
 - services/compliance/evaluation/brand_manual_sections.py (93 lines) - Show complete brand manuals directly from the uploaded PDF without AI summaries or guesses.
 - services/compliance/evaluation/brand_voice_files.py (28 lines) - Resolve brand manual downloads and restore missing local files from object storage.
@@ -155,7 +158,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/evaluation/compliance_check_result.py (141 lines) - Recommendations, scope notes and response assembly for a completed compliance check.
 - services/compliance/evaluation/compliance_diagnostics.py (16 lines) - Explain incomplete review stages without treating missing checks as violations.
 - services/compliance/evaluation/compliance_service.py (1501 lines) - Compliance Rules & Governance Service Rule CRUD and rulebook screening of captions, scripts and transcripts.
-- services/compliance/evaluation/context_candidates.py (10 lines) - Assemble context reviews, including rules that always require a contextual decision.
+- services/compliance/evaluation/context_candidates.py (11 lines) - Assemble context reviews, including rules that always require a contextual decision.
 - services/compliance/evaluation/context_evaluator.py (463 lines) - Contextual Evaluator The rulebook finds wording; this reads it.
 - services/compliance/evaluation/context_service.py (226 lines) - Messaging Context: brand voice, facts, platform norms and audience profiles that the content analysis uses.
 - services/compliance/evaluation/defense_disclaimer.py (27 lines) - Military names and citations alone do not establish use of government visual material.
@@ -302,6 +305,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/disconnected_analysis.py (25 lines) - Cancel request-bound checks when their caller stops the request.
 - services/compliance/submissions/draft_deletion.py (31 lines) - Delete draft posts without leaving script-to-post foreign keys dangling.
 - services/compliance/submissions/duplicate_service.py (237 lines) - Duplicate Post Check A post is the same as one already sent for approval when its main files (by their bytes) and its caption match.
+- services/compliance/submissions/feedback_queue.py (38 lines) - SQL groups for feedback queues; legacy tabs remain available to existing clients.
 - services/compliance/submissions/finding_precedent_service.py (151 lines) - Finding precedent: reviewers' verdicts on automated flags, as examples the contextual evaluator learns from.
 - services/compliance/submissions/flag_review_service.py (436 lines) - Reviewers' calls on automated compliance flags.
 - services/compliance/submissions/image_provenance_service.py (89 lines) - Require an explicit Yes/No disclosure for attached post images.
@@ -334,7 +338,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_content_revision.py (35 lines) - Advance analysis revisions only when saved inputs to the analyses actually change.
 - services/compliance/submissions/submission_fields.py (67 lines) - Field shaping for submission summaries and draft type changes.
 - services/compliance/submissions/submission_list_query.py (95 lines) - SQL for the submission list, including previews and analysis status.
-- services/compliance/submissions/submission_service.py (2487 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
+- services/compliance/submissions/submission_service.py (2462 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
 - services/compliance/submissions/video_footage_service.py (18 lines) - Save the creator's footage answer and invalidate checks only when it changes.

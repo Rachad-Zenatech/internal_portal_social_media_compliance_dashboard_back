@@ -551,18 +551,7 @@ class ReviewQueueItem(ReviewScoreFields, PostApprovalSuggestionFields):
     script_status: Optional[str] = None
 
 
-QueueTab = Literal["review", "sent_back", "done"]
-
-
-class ReviewQueueCounts(BaseModel):
-    review: int = 0
-    sent_back: int = 0
-    done: int = 0
-    # Scripts waiting for a reviewer (the script stage of video posts).
-    scripts: int = 0
-    # Scripts sent back to their creator, and approved ones whose video is still to come (last 30 days).
-    scripts_sent_back: int = 0
-    scripts_done: int = 0
+from models.compliance.review_queue_model import QueueTab, ReviewQueueCounts  # noqa: E402,F401
 
 
 class DashboardActivity(BaseModel):

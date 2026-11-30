@@ -136,6 +136,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `XIngestTopicInput` (class) L368
 - `XIngestRequest` (class) L379
 
+## models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
+- `ReviewQueueCounts` (class) L9
+
 ## models/compliance/review_score_model.py (10 lines) - Effective review score fields shared by submission and review queue responses.
 - `ReviewScoreFields` (class) L6
 
@@ -258,7 +261,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `VideoScriptOptions` (class) L12
 - `SubmissionCreate` (class) L17
 
-## models/compliance/submission_model.py (610 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
+## models/compliance/submission_model.py (599 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - `BrandOption` (class) L59
 - `AccountOption` (class) L64
 - `SubmissionOptions` (class) L76
@@ -284,12 +287,11 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `ReviewComment` (class) L469
 - `SubmissionHistory` (class) L496
 - `ReviewQueueItem` (class) L502 - A submitted post (video, image, carousel, text, ad or blog), as the Content Screener lists it.
-- `ReviewQueueCounts` (class) L557
-- `DashboardActivity` (class) L568 - One recent thing that happened to content the viewer can see.
-- `DashboardFinding` (class) L580 - A rulebook rule and how often it was flagged on content sent for review.
-- `DashboardSummary` (class) L587 - The dashboard's activity feed and last-30-days compliance insights, over the content the viewer can see.
-- `SubmitRequest` (class) L601
-- `SubmitResult` (class) L607
+- `DashboardActivity` (class) L557 - One recent thing that happened to content the viewer can see.
+- `DashboardFinding` (class) L569 - A rulebook rule and how often it was flagged on content sent for review.
+- `DashboardSummary` (class) L576 - The dashboard's activity feed and last-30-days compliance insights, over the content the viewer can see.
+- `SubmitRequest` (class) L590
+- `SubmitResult` (class) L596
 
 ## models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - `SubmissionSteps` (class) L8 - How far a post has got through the five steps a creator works through (see post_steps_service).
