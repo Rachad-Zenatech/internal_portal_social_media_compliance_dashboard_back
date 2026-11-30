@@ -1412,15 +1412,11 @@ async def _submit_reviewer_ids(row, publish_after_changes):
         eligible = set(await _reviewer_ids(exclude=creator_out, brand_codes=brands_of(row)))
         suggesters = set(await _suggester_ids(exclude=creator_out, brand_codes=brands_of(row)))
         reviewer_ids = [r for r in reviewer_ids if r in eligible or r in suggesters]
-        # A suggesting reviewer only comments: somebody who can approve it has to be among the people picked.
-        if not any(r in eligible for r in reviewer_ids):
+        if not reviewer_ids:
             raise HTTPException(status_code=422, detail={
-                "message": "None of the reviewers you picked can approve this any more. Pick a reviewer who can approve it "
-                           "(a suggesting reviewer can only comment).",
+                "message": "None of the selected reviewers can provide suggestions any more. Pick an active reviewer.",
                 "missing": ["reviewer_ids"],
             })
-        approver_ids, _ = _approvers(await approval_path_service.load_rules(), row, _accounts(row))
-        reviewer_ids += [a for a in approver_ids if a not in reviewer_ids and a != creator_out]
     return reviewer_ids
 
 
@@ -2039,71 +2035,8 @@ async def _notify_reviewers(row: Dict[str, Any], version: int, score_line: str, 
 
 
 async def decide_review(submission_id: UUID, user_id: UUID, req: ReviewDecisionRequest) -> Submission:
-    """A reviewer approves the version in review (scheduling it on the calendar, or to publish now) or sends it
-    back to the creator with what to change."""
-    row = await _get_owned_row(submission_id, user_id, manager_can_read=True)
-    is_super = await review_handoff.require_reviewer(row, user_id)
-    approval_score: Optional[int] = None
-    if req.decision == "APPROVE":
-        row, approval_score = await review_approval_service.require_approval(row, user_id, is_super, for_creator_updates=req.publish_after_changes)
-
-    version = row["current_version"]
-    notes = (req.notes or "").strip() or None
-    now = datetime.now(timezone.utc)
-    publish_at = row["publish_at"]
-    manual_checks: Optional[List[Dict[str, str]]] = None
-    if req.decision == "REQUEST_CHANGES":
-        open_comments = await fetch_one(
-            """
-            SELECT count(*) AS n FROM content_review_comments
-            WHERE submission_id = $1 AND version_number = $2 AND deleted_at IS NULL AND resolved_at IS NULL
-            """,
-            submission_id, version,
-        )
-        if not notes and not open_comments["n"]:
-            raise HTTPException(status_code=422, detail="Add a note or comments saying what needs to change")
-        new_status, label = "CHANGES_REQUESTED", "Changes requested"
-    else:
-        from .approved_revision import approval_outcome
-        publish_at, new_status, label = approval_outcome(row, req, now)
-        needed = (_json(row["latest_check"]) or {}).get("manual_review_rules") or []
-        confirmed = {r.strip() for r in req.confirmed_rules}
-        manual_checks = [{"rule_number": m["rule_number"], "title": m["title"]}
-                         for m in needed if m.get("rule_number") in confirmed]
-
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.transaction():
-            from services.compliance.submissions.caption_review_service import decision_status
-            current = (await post_text_review.lock_decision(conn, row) if row["content_type"] == "TEXT_POST"
-                       else await decision_status(conn, row))
-            if current != "IN_REVIEW":
-                raise HTTPException(status_code=409, detail="Someone else just decided on this; refresh to see it")
-            await review_handoff.require_undecided(conn, row)
-            await conn.execute(
-                """
-                UPDATE content_review_jobs
-                SET status = $3, decision = $4, decision_notes = $5, decided_by = $6, decided_at = NOW(),
-                    completed_at = NOW(), manual_checks = $7::jsonb
-                WHERE submission_id = $1 AND version_number = $2 AND status = 'AWAITING_REVIEW'
-                """,
-                submission_id, version, new_status, req.decision, notes, user_id,
-                json.dumps(manual_checks) if manual_checks is not None else None,
-            )
-            revision_due, held = await review_handoff.save_outcome(conn, row, req, user_id, new_status, publish_at)
-            await review_handoff.record_outcome(conn, row, req, user_id, notes, publish_at, revision_due,
-                                                label, approval_score, manual_checks, held)
-
-    await log_audit_event("content_submission", str(submission_id), f"REVIEW_{req.decision}", user_id,
-                          {"reference_code": row["reference_code"], "version": version, "notes": notes,
-                           "publish_at": publish_at.isoformat() if publish_at else None,
-                           "manual_checks": manual_checks, "approval_score": approval_score})
-
-    await review_handoff.notify_now(row, user_id, req, notes, revision_due, label, held)
-    # The decision becomes precedent for analysing similar content.
-    if not held:
-        review_memory_service.remember_soon(submission_id, version)
-    return await get_submission(submission_id, user_id)
+    await _get_owned_row(submission_id, user_id, manager_can_read=True)
+    raise HTTPException(403, "Reviews are suggestion-only. Leave feedback in the comments; the creator decides what to change.")
 
 
 async def _approved_row_for_reviewer(submission_id: UUID, user_id: UUID) -> Dict[str, Any]:

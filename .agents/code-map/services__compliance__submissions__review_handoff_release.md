@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/review_handoff_release.py (96 lines) - Restart-safe, atomic delivery of decided posts once their suggestion deadline passes.
-- `release_one` (def) L12
-- `release_due` (def) L49
-- `handoff_loop` (def) L86 - Release due decisions promptly and recover them after a server restart.
+## services/compliance/submissions/review_handoff_release.py (71 lines) - Return posts to their creators automatically when the suggestion window closes.
+- `release_one` (def) L11
+- `release_due` (def) L35
+- `handoff_loop` (def) L61 - Release due decisions promptly and recover them after a server restart.

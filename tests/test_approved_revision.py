@@ -82,47 +82,20 @@ class ApprovedRevisionTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ApprovedRevisionHandoffTests(unittest.IsolatedAsyncioTestCase):
-    async def test_approve_records_permission_and_returns_editable_post(self):
+    async def test_legacy_approval_request_is_rejected(self):
         from services.compliance.submissions import submission_service as subs
-        from services.compliance.submissions import caption_review_service, review_handoff, review_approval_service
-        now = datetime.now(timezone.utc)
-        row = dict(id="post", created_by="creator", current_version=1, status="IN_REVIEW", content_type="SOCIAL_POST",
-                   latest_check={"manual_review_rules":[{"rule_number":"Rule 18","title":"Substantiate claims"}]}, publish_at=now+timedelta(days=2),
-                   approval_needed_by=now-timedelta(hours=1), reference_code="SUB-TEST", title="Post")
-        conn = SimpleNamespace(execute=AsyncMock())
-        class Context:
-            async def __aenter__(self): return conn
-            async def __aexit__(self, *args): pass
-        conn.transaction = Context
-        pool = SimpleNamespace(acquire=Context)
-        with patch.object(subs, "_get_owned_row", AsyncMock(return_value=row)), \
-             patch.object(review_handoff, "require_reviewer", AsyncMock(return_value=False)), \
-             patch.object(review_approval_service, "require_approval", AsyncMock(return_value=(row,100))) as gate, \
-             patch.object(caption_review_service, "decision_status", AsyncMock(return_value="IN_REVIEW")), \
-             patch.object(review_handoff, "require_undecided", AsyncMock()), \
-             patch.object(subs, "get_pool", return_value=pool), \
-             patch.object(subs, "_add_event", AsyncMock()), \
-             patch.object(subs, "log_audit_event", AsyncMock()), \
-             patch.object(review_handoff, "notify_now", AsyncMock()), \
-             patch.object(subs.review_memory_service, "remember_soon"), \
-             patch.object(subs, "get_submission", AsyncMock(return_value="returned")):
-            result = await subs.decide_review("post", "reviewer", ReviewDecisionRequest(decision="APPROVE", publish_after_changes=True))
-        gate.assert_awaited_once()
-        self.assertEqual(result, "returned")
-        job, submission = conn.execute.await_args_list
-        self.assertEqual(job.args[3:5], ("CHANGES_REQUESTED", "APPROVE"))
-        import json
-        self.assertEqual(json.loads(job.args[7]), [], "Do not record confirmations the reviewer never made")
-        self.assertEqual(submission.args[2], "CHANGES_REQUESTED")
-        self.assertTrue(submission.args[4])
+        with patch.object(subs, "_get_owned_row", AsyncMock(return_value={})):
+            with self.assertRaises(HTTPException) as error:
+                await subs.decide_review("post", "reviewer", ReviewDecisionRequest(decision="APPROVE", publish_after_changes=True))
+        self.assertEqual(error.exception.status_code, 403)
 
-    async def test_delayed_approval_keeps_creator_revision_permission_at_release(self):
+    async def test_legacy_held_decision_returns_to_creator_without_forcing_changes(self):
         from services.compliance.submissions import review_handoff_release as release, submission_service as subs
-        row = dict(id="post", created_by="reviewer", decided_by="reviewer", current_version=1, decision="APPROVE",
-                   outcome={"publish_after_changes":True}, publish_after_changes=True, publish_at=NOW+timedelta(days=1))
-        conn = SimpleNamespace(execute=AsyncMock())
+        row = dict(id="post", created_by="creator", current_version=1, decision="REQUEST_CHANGES",
+                   reference_code="POST-1", title="Post", publish_after_changes=False)
+        conn = SimpleNamespace(execute=AsyncMock(), fetchrow=AsyncMock(return_value=None))
         with patch.object(subs, "_add_event", AsyncMock()):
             await release.release_one(conn, row, NOW)
         saved = conn.execute.await_args_list[0].args
-        self.assertEqual(saved[2], "CHANGES_REQUESTED")
-        self.assertTrue(saved[5])
+        self.assertIn("publish_after_changes = true", saved[0])
+        self.assertIn("due_at = NULL", saved[0])

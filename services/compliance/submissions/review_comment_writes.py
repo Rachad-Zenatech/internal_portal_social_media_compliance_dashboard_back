@@ -9,7 +9,7 @@ async def write(submission_id, user_id, query, *args):
     async with get_pool().acquire() as conn:
         async with conn.transaction():
             row = await conn.fetchrow(
-                "SELECT id, status, current_version, created_by, approval_needed_by FROM content_submissions "
+                "SELECT id, status, current_version, created_by, approval_needed_by, due_at FROM content_submissions "
                 "WHERE id = $1 AND deleted_at IS NULL FOR UPDATE", submission_id)
             if not row:
                 raise HTTPException(status_code=404, detail="Post not found")
