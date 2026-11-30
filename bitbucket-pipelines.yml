@@ -168,6 +168,7 @@ pipelines:
                 cd ~/internal_portal_social_media_compliance_dashboard_back
                 if [ -d .git ]; then
                   git fetch /tmp/repo.bundle HEAD
+                  git rm -r --cached -q --ignore-unmatch data/uploads || true
                   git reset --hard FETCH_HEAD
                 else
                   git clone /tmp/repo.bundle .
