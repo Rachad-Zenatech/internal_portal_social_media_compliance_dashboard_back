@@ -32,6 +32,12 @@ async def edit_session(submission_id: UUID, user_id: CurrentUser, data: TextEdit
     return await text_edit_session.change_session(submission_id, user_id, data)
 
 
+@router.patch("/{submission_id}/review-text", response_model=TextSuggestionState)
+async def save_creator_text(submission_id: UUID, user_id: CurrentUser, data: TextSuggestionSave):
+    from services.compliance.submissions.creator_text_edit import save_text
+    return await save_text(submission_id, user_id, data)
+
+
 @router.post("/{submission_id}/text-suggestions/{suggestion_id}/replies", response_model=TextSuggestionState)
 async def reply_to_suggestion(submission_id: UUID, suggestion_id: UUID, user_id: CurrentUser, data: TextSuggestionReply):
     return await text_suggestion_discussion.add_reply(submission_id, suggestion_id, user_id, data)

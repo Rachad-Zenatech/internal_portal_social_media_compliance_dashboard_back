@@ -48,6 +48,7 @@ async def state_for(conn, row, user_id, platform=None):
                for item in items]
     return TextSuggestionState(text=text, html=html, platform=platform, platforms=list(row.get("platforms") or []),
                                revision=rich.revision(row, html, []), can_suggest=can_suggest,
+                               can_edit_text=row["created_by"] == user_id and can_suggest,
                                pending_count=len(pending_for(row)) if visible or can_resolve or can_suggest else 0,
                                editing=public_session(row), can_reply=can_reply,
                                can_resolve=can_resolve, suggestions=visible)

@@ -40,7 +40,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/submission_input_model.py (20 lines) - Post creation inputs and the optional video script review setting.
 - models/compliance/submission_model.py (598 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
-- models/compliance/text_suggestion_model.py (51 lines) - Per-change reviewer suggestions; creators decide each change independently.
+- models/compliance/text_suggestion_model.py (52 lines) - Per-change reviewer suggestions; creators decide each change independently.
 - models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - models/notifications/notification_model.py (34 lines) - notification model (notifications)
 - models/notifications/review_email_model.py (44 lines) - Small workflow records shared by email selection, scheduling and rendering.
@@ -309,6 +309,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/check_snapshot_feedback.py (120 lines) - Bind human labels to immutable findings, rejecting feedback after a racing recheck.
 - services/compliance/submissions/check_snapshot_service.py (108 lines) - Freeze check-time inputs and results; live scores remain owned by their existing services.
 - services/compliance/submissions/creator_dismissal_service.py (67 lines) - Creator dismissal requests that must follow a submission into review.
+- services/compliance/submissions/creator_text_edit.py (78 lines) - Creator text-only saves during live review, using the existing lease and revision checks.
 - services/compliance/submissions/creator_write_guard.py (14 lines) - Recheck creator write access while holding the row lock used by submission.
 - services/compliance/submissions/delegation_service.py (141 lines) - Review delegation: a reviewer hands a post in review to someone else.
 - services/compliance/submissions/disconnected_analysis.py (25 lines) - Cancel request-bound checks when their caller stops the request.
@@ -358,7 +359,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.
 - services/compliance/submissions/text_suggestion_groups.py (73 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
 - services/compliance/submissions/text_suggestion_legacy_groups.py (42 lines) - Read old word-fragment suggestions as one phrase without discarding IDs or replies.
-- services/compliance/submissions/text_suggestion_service.py (178 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
+- services/compliance/submissions/text_suggestion_service.py (179 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
 - services/compliance/submissions/video_footage_service.py (18 lines) - Save the creator's footage answer and invalidate checks only when it changes.
 - services/microsoft_graph/graph_service.py (284 lines) - Microsoft Graph API client for employee profile sync.
 - services/microsoft_graph/graph_sync_job.py (132 lines) - Periodic Microsoft Graph sync for already-known employees.
@@ -425,7 +426,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - tools/compliance/submissions/submission_flag_router.py (81 lines) - Creator dismissal requests and reviewers' calls on compliance flags.
 - tools/compliance/submissions/submission_review_router.py (95 lines) - Review decisions, hand-offs and comments for content submissions.
 - tools/compliance/submissions/submission_router.py (474 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
-- tools/compliance/submissions/text_suggestion_router.py (38 lines) - Persist individual reviewer suggestions and creator decisions.
+- tools/compliance/submissions/text_suggestion_router.py (44 lines) - Persist individual reviewer suggestions and creator decisions.
 - tools/microsoft_graph/graph_router.py (46 lines) - Graph User Search Router Exposes a search endpoint that proxies Microsoft Graph /v1.0/users?$search=...
 - tools/notifications/message_hub_router.py (70 lines) - Message Hub endpoints for the topbar servers dropdown (mounted at /api/message-hub, authenticated).
 - tools/notifications/notification_router.py (100 lines) - notification router (notifications)

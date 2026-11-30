@@ -303,7 +303,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - `SubmissionSteps` (class) L8 - How far a post has got through the five steps a creator works through (see post_steps_service).
 
-## models/compliance/text_suggestion_model.py (51 lines) - Per-change reviewer suggestions; creators decide each change independently.
+## models/compliance/text_suggestion_model.py (52 lines) - Per-change reviewer suggestions; creators decide each change independently.
 - `SuggestionGroup` (class) L7
 - `TextSuggestionSave` (class) L14
 - `TextEditSessionRequest` (class) L23
