@@ -260,6 +260,8 @@ async def setup():
     async with pool.acquire() as conn:
         print("Creating core RBAC & Template schema tables...")
         await _setup_users(conn)
+        from .manager_team_schema import setup_manager_teams
+        await setup_manager_teams(conn)
         await setup_roles(conn)
         await _setup_navigation(conn)
         await _setup_permission_groups(conn)

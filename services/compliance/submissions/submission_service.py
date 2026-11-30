@@ -270,30 +270,10 @@ async def _can_see_team_content(user_id: UUID) -> bool:
 
 
 async def _brand_scope(user_id: UUID) -> Optional[List[str]]:
-    """The brand codes the user works on, or None when they work on every brand: super admins, and anyone who
-    hasn't been assigned to specific brands. Other people's content outside these brands is hidden from them. A
-    suggesting reviewer works on no brand (an empty list): they see only what was sent to them by name."""
-    if await _is_dev_admin(user_id): return None
-    if await _is_suggester(user_id): return []
-
-    async def load() -> Optional[Tuple[str, ...]]:
-        row = await fetch_one(
-            """
-            SELECT u.is_super_admin,
-                   coalesce(array_agg(ub.brand_code) FILTER (WHERE ub.brand_code IS NOT NULL), '{}') AS brands
-            FROM users u LEFT JOIN user_brands ub ON ub.user_id = u.id
-            WHERE u.id = $1
-            GROUP BY u.id
-            """,
-            user_id,
-        )
-        if not row or row["is_super_admin"] or not row["brands"]:
-            return None
-        return tuple(row["brands"])
-
-    brands = await _cached_user_fact(user_id, "brands", load)
-    return list(brands) if brands is not None else None
-
+    from services.shared.auth.manager_team_service import get_scope
+    if await _is_dev_admin(user_id):
+        return None
+    return await get_scope(user_id)
 
 async def _get_owned_row(submission_id: UUID, user_id: UUID, manager_can_read: bool = False) -> Dict[str, Any]:
     """Load a submission the user may access (creator or super admin; managers and reviewers too when
@@ -318,7 +298,7 @@ async def _get_owned_row(submission_id: UUID, user_id: UUID, manager_can_read: b
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
         scope = await _brand_scope(user_id)
         named = user_id in (row.get("reviewer_ids") or []) or row.get("manager_review_access", False)
-        if scope is not None and not set(brands_of(row)) & set(scope) and not named:
+        if scope is not None and not set(brands_of(row)) & set(scope):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
         # Named reviewers, their managers and delegates can open assigned content.
         if row.get("reviewer_ids") and not named:
@@ -884,7 +864,6 @@ async def _record_file(
     mime: str,
     size: int,
     user_id: UUID,
-            await creator_write_guard.lock_editable(conn, submission_id)
     canva: Optional[Dict[str, Any]] = None,
     replaces_file_id: Optional[UUID] = None,
 ) -> SubmissionFile:
@@ -905,6 +884,7 @@ async def _record_file(
     pool = get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
+            await creator_write_guard.lock_editable(conn, submission_id)
             await post_text_review.lock_upload(conn, submission_id)
             if replaces_file_id:
                 # A reimport replaces exactly the file it came from (one image of a carousel, say).
@@ -1062,7 +1042,6 @@ async def retranscribe(submission_id: UUID, file_id: UUID, user_id: UUID) -> Sub
         RETURNING id, kind, original_name, mime_type, size_bytes, created_at,
                   transcript, transcript_status, transcript_error
         """,
-            await creator_write_guard.lock_editable(conn, submission_id)
         file_id,
         submission_id,
     )
@@ -1083,6 +1062,7 @@ async def remove_file(submission_id: UUID, file_id: UUID, user_id: UUID) -> None
     async with pool.acquire() as conn:
         async with conn.transaction():
             # Soft delete keeps the file for earlier versions' history.
+            await creator_write_guard.lock_editable(conn, submission_id)
             name = await conn.fetchval(
                 """
                 UPDATE content_submission_files SET deleted_at = NOW()
@@ -1888,6 +1868,7 @@ async def _reviewer_ids(exclude: Optional[UUID] = None, brand_code: Optional[str
     """Active users who can review: super admins and roles with "Review & Publish Content". With brands, only
     reviewers who work on at least one of them (or on every brand). With group=SUGGEST_GROUP (and no super admins),
     the suggesting reviewers instead."""
+    from services.shared.auth.manager_team_policy import effective_brands_sql
     brands = list(brand_codes or ([brand_code] if brand_code else [])) or None
     rows = await fetch_all(
         """
@@ -1895,8 +1876,7 @@ async def _reviewer_ids(exclude: Optional[UUID] = None, brand_code: Optional[str
         WHERE u.is_active AND u.deleted_at IS NULL AND ($1::uuid IS NULL OR u.id <> $1)
           AND (
             $3::text[] IS NULL OR u.is_super_admin
-            OR NOT EXISTS (SELECT 1 FROM user_brands ub WHERE ub.user_id = u.id)
-            OR EXISTS (SELECT 1 FROM user_brands ub WHERE ub.user_id = u.id AND ub.brand_code = ANY($3::text[]))
+            OR """ + effective_brands_sql("u") + """ && $3::text[]
           )
           AND (
             ($4 AND u.is_super_admin)

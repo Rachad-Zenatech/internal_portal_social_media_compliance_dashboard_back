@@ -19,6 +19,7 @@ users = sa.Table(
     sa.Column("id", sa.UUID(), primary_key=True, server_default=sa.text("gen_random_uuid()")),
     sa.Column("email", sa.VARCHAR(length=255), nullable=False),
     sa.Column("full_name", sa.VARCHAR(length=255)),
+    sa.Column("review_manager_id", sa.UUID(), sa.ForeignKey("users.id", ondelete="SET NULL")),
     sa.Column("department", sa.VARCHAR(length=255)),
     sa.Column("job_title", sa.VARCHAR(length=255)),
     sa.Column("auth_provider", sa.VARCHAR(length=50), server_default=sa.text("'microsoft'::character varying")),

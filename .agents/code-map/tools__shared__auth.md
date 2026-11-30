@@ -19,6 +19,10 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `link_token` (def) L316 [POST /auth/link-token] - A short-lived token for loading media and the notification stream by URL (<img>, <video>, EventSource
 - `logout` (def) L324 [POST /auth/logout]
 
+## tools/shared/auth/manager_team_router.py (22 lines) - Explicit reviewer team endpoints; service authorization requires Super Admin.
+- `list_teams` (def) L13 [GET ]
+- `assign_reviewer` (def) L18 [PUT /{reviewer_id}]
+
 ## tools/shared/auth/oauth_router.py (224 lines) - Social Media Channels & Integrations Router Manages Organization -> Company -> Social Media Channel Connections.
 - `list_organizations` (def) L38 [GET /organizations] - List all top-level organizations (e.g.
 - `get_organization` (def) L44 [GET /organizations/{organization_id}]
@@ -36,34 +40,34 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `sync_accounts_via_mqtt` (def) L199 [POST /sync-mqtt] - Synchronizes social media accounts from the Social Media / Marketing application via MQTT event bus.
 - `get_mqtt_sync_status` (def) L206 [GET /mqtt-status] - Returns the current MQTT bus connection and synchronization status.
 
-## tools/shared/auth/rbac_router.py (237 lines) - rbac router (shared auth)
-- `get_current_user_id` (def) L30
-- `read_my_permissions` (def) L40 [GET /me/permissions]
-- `list_audit_logs` (def) L67 [GET /audit-logs]
-- `list_login_activities` (def) L72 [GET /login-activities]
-- `list_users` (def) L77 [GET /configuration/users]
-- `add_user` (def) L81 [POST /configuration/users]
-- `edit_user` (def) L90 [PUT /configuration/users/{id}]
-- `remove_user` (def) L102 [DELETE /configuration/users/{id}]
-- `remove_users_bulk` (def) L114 [POST /configuration/users/bulk-delete]
-- `list_roles` (def) L125 [GET /configuration/roles]
-- `list_role_tree` (def) L129 [GET /configuration/roles/tree]
-- `add_role` (def) L133 [POST /configuration/roles]
-- `edit_role` (def) L137 [PUT /configuration/roles/{id}]
-- `remove_role` (def) L144 [DELETE /configuration/roles/{id}]
-- `list_user_roles` (def) L155 [GET /configuration/users/{id}/roles]
-- `SetRolesRequest` (class) L159
-- `update_user_roles` (def) L162 [PUT /configuration/users/{id}/roles]
-- `list_user_brands` (def) L170 [GET /configuration/users/{id}/brands] - The brands a user works on (empty: all brands) and the brands to choose from.
-- `SetBrandsRequest` (class) L175
-- `update_user_brands` (def) L178 [PUT /configuration/users/{id}/brands] - Set the brands a user works on; they only see other people's content for these.
-- `list_navigation_items` (def) L189 [GET /configuration/navigation-items]
-- `list_actions` (def) L193 [GET /configuration/actions]
-- `list_role_navigation_permissions` (def) L197 [GET /configuration/roles/{id}/navigation-permissions]
-- `edit_role_navigation_permissions` (def) L201 [PUT /configuration/roles/{id}/navigation-permissions]
-- `get_permission_modules_route` (def) L206 [GET /configuration/permission-modules] - Get all available permission modules and their groups.
-- `get_role_permission_groups_route` (def) L211 [GET /configuration/roles/{role_id}/permission-groups] - Get the assigned permission group IDs for a role.
-- `update_role_permission_groups_route` (def) L216 [PUT /configuration/roles/{role_id}/permission-groups] - Update the assigned permission group IDs for a role.
-- `list_mcp_tools` (def) L226 [GET /configuration/mcp-tools]
-- `list_role_mcp_tool_permissions` (def) L230 [GET /configuration/roles/{id}/mcp-tool-permissions]
-- `edit_role_mcp_tool_permissions` (def) L234 [PUT /configuration/roles/{id}/mcp-tool-permissions]
+## tools/shared/auth/rbac_router.py (240 lines) - rbac router (shared auth)
+- `get_current_user_id` (def) L33
+- `read_my_permissions` (def) L43 [GET /me/permissions]
+- `list_audit_logs` (def) L70 [GET /audit-logs]
+- `list_login_activities` (def) L75 [GET /login-activities]
+- `list_users` (def) L80 [GET /configuration/users]
+- `add_user` (def) L84 [POST /configuration/users]
+- `edit_user` (def) L93 [PUT /configuration/users/{id}]
+- `remove_user` (def) L105 [DELETE /configuration/users/{id}]
+- `remove_users_bulk` (def) L117 [POST /configuration/users/bulk-delete]
+- `list_roles` (def) L128 [GET /configuration/roles]
+- `list_role_tree` (def) L132 [GET /configuration/roles/tree]
+- `add_role` (def) L136 [POST /configuration/roles]
+- `edit_role` (def) L140 [PUT /configuration/roles/{id}]
+- `remove_role` (def) L147 [DELETE /configuration/roles/{id}]
+- `list_user_roles` (def) L158 [GET /configuration/users/{id}/roles]
+- `SetRolesRequest` (class) L162
+- `update_user_roles` (def) L165 [PUT /configuration/users/{id}/roles]
+- `list_user_brands` (def) L173 [GET /configuration/users/{id}/brands] - Effective brands, including reviewer inheritance, and available brand choices.
+- `SetBrandsRequest` (class) L178
+- `update_user_brands` (def) L181 [PUT /configuration/users/{id}/brands] - Set manager or creator brands.
+- `list_navigation_items` (def) L192 [GET /configuration/navigation-items]
+- `list_actions` (def) L196 [GET /configuration/actions]
+- `list_role_navigation_permissions` (def) L200 [GET /configuration/roles/{id}/navigation-permissions]
+- `edit_role_navigation_permissions` (def) L204 [PUT /configuration/roles/{id}/navigation-permissions]
+- `get_permission_modules_route` (def) L209 [GET /configuration/permission-modules] - Get all available permission modules and their groups.
+- `get_role_permission_groups_route` (def) L214 [GET /configuration/roles/{role_id}/permission-groups] - Get the assigned permission group IDs for a role.
+- `update_role_permission_groups_route` (def) L219 [PUT /configuration/roles/{role_id}/permission-groups] - Update the assigned permission group IDs for a role.
+- `list_mcp_tools` (def) L229 [GET /configuration/mcp-tools]
+- `list_role_mcp_tool_permissions` (def) L233 [GET /configuration/roles/{id}/mcp-tool-permissions]
+- `edit_role_mcp_tool_permissions` (def) L237 [PUT /configuration/roles/{id}/mcp-tool-permissions]
