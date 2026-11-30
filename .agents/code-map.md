@@ -209,6 +209,10 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__submission_service.md | 1 | 9 KB |
 | .agents/code-map/services__compliance__submissions__submission_snapshot.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__submission_source_state.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_alternatives.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_diff.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_legacy_groups.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__video_footage_service.md | 1 | 1 KB |
 | .agents/code-map/services__microsoft_graph.md | 2 | 1 KB |
 | .agents/code-map/services__notifications.md | 11 | 9 KB |
