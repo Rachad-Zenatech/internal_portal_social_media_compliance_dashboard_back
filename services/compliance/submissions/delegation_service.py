@@ -78,6 +78,20 @@ async def delegate(submission_id: UUID, user_id: UUID, req: DelegateRequest) -> 
     raise HTTPException(403, "Reviews are suggestion-only. The creator chooses who receives the post.")
 
 
+_SELECT = """
+    SELECT d.id, d.submission_id, d.version_number, d.from_user_id, d.to_user_id, d.note, d.created_at,
+           s.reference_code, s.title, s.content_type, s.status, s.current_version,
+           fu.full_name AS from_user_name, tu.full_name AS to_user_name,
+           j.decision, j.decided_at, du.full_name AS decided_by_name
+    FROM content_review_delegations d
+    JOIN content_submissions s ON s.id = d.submission_id AND s.deleted_at IS NULL
+    LEFT JOIN users fu ON fu.id = d.from_user_id
+    LEFT JOIN users tu ON tu.id = d.to_user_id
+    LEFT JOIN content_review_jobs j ON j.submission_id = d.submission_id AND j.version_number = d.version_number
+    LEFT JOIN users du ON du.id = j.decided_by
+"""
+
+
 def _out(r: Dict[str, Any]) -> Delegation:
     return Delegation(**{k: r[k] for k in Delegation.model_fields if k in r.keys()})
 
