@@ -174,54 +174,55 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `get_caption_review` (def) L83 [GET /{submission_id}/caption-review] - Current captions and the attributed before/after history, visible to post participants.
 - `save_review_caption` (def) L89 [PATCH /{submission_id}/caption-review] - Reviewers and suggesting reviewers save caption wording directly, with conflict detection.
 
-## tools/compliance/submissions/submission_router.py (466 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
-- `get_options` (def) L84 [GET /options] - Brands, connected publishing accounts and the allowed values for each field.
-- `list_reviewers` (def) L90 [GET /reviewers] - Reviewers and super admins a creator can send content to (on any of the brands, when given; repeat
-- `get_hashtag_library` (def) L97 [GET /hashtags] - Hashtags (and the company cashtag) suited to this brand, audience and these platforms, minus any the
-- `list_delegations` (def) L111 [GET /delegations]
-- `delegation_count` (def) L116 [GET /delegations/count]
-- `dashboard` (def) L121 [GET /dashboard] - Recent activity and last-30-days compliance insights for the dashboard, over the content the user can see
-- `ai_usage` (def) L128 [GET /ai-usage] - How many AI runs (sentiment, transcription) the current user has left in the rolling 24-hour window,
-- `list_my_submissions` (def) L135 [GET ] - The current user's submissions (or everyone's), needs-action first.
-- `create_submission` (def) L145 [POST ] - Start a draft.
-- `get_submission` (def) L151 [GET /{submission_id}]
-- `update_submission` (def) L156 [PATCH /{submission_id}] - Save draft fields.
-- `delete_draft` (def) L162 [DELETE /{submission_id}] - Delete a draft: its creator, super admins and Content Managers can.
-- `upload_file` (def) L168 [POST /{submission_id}/files] - Attach a content asset, script, image or supporting document (multipart/form-data).
-- `download_file` (def) L179 [GET /{submission_id}/files/{file_id}] - Stream a file for preview.
-- `transcribe_file` (def) L186 [POST /{submission_id}/files/{file_id}/transcribe] - Regenerate a video's speech transcript in the background (it is generated automatically on upload).
-- `retry_image_read` (def) L192 [POST /{submission_id}/files/{file_id}/read-image] - Queue image OCR and anonymous face detection again after a failed or stalled read.
-- `remove_file` (def) L198 [DELETE /{submission_id}/files/{file_id}]
-- `import_from_canva` (def) L203 [POST /{submission_id}/canva/import] - Export a Canva design and add it as the main content file, exactly like an upload.
-- `reimport_from_canva` (def) L209 [POST /{submission_id}/canva/reimport] - Replace the Canva-imported main file with the design's latest revision; optionally resubmit for review.
-- `run_initial_check` (def) L215 [POST /{submission_id}/check] - Screen the title and caption against the rulebook without submitting.
-- `run_initial_check_stream` (def) L222 [POST /{submission_id}/check/stream] - The same check as /check, streamed as newline-delimited JSON so the page can show its progress: an
-- `context_suggestions` (def) L233 [GET /{submission_id}/context-suggestions] - The Messaging Context the analysis would pick on its own for this post, by kind (the picker's suggestions).
-- `find_duplicates` (def) L242 [GET /{submission_id}/duplicates] - Posts already sent for approval with the same content and caption as this draft, with how their Submission
-- `submit_for_review` (def) L257 [POST /{submission_id}/submit] - Validate required information, snapshot a new version and create a review job.
-- `get_version` (def) L266 [GET /{submission_id}/versions/{version}] - One submitted version as it was: snapshot, video, automated check and decision.
-- `get_history` (def) L272 [GET /{submission_id}/history] - Versions, review jobs and the activity log.
-- `get_sentiment` (def) L278 [GET /{submission_id}/sentiment] - Latest sentiment analysis (or null).
-- `request_sentiment` (def) L288 [POST /{submission_id}/sentiment] - Analyse the current content's tone and reputational risk.
-- `suggest_captions` (def) L300 [POST /{submission_id}/caption-suggestions] - Three captions drafted from the post's images, video transcript and title, in the brand's voice, each
-- `get_public_mood` (def) L308 [GET /{submission_id}/public-mood] - How people online currently feel about the topics this post touches (social listening), with the saved
-- `summarise_public_mood` (def) L316 [POST /{submission_id}/public-mood/summary] - An AI reading of how this post is likely to land given the current mood.
-- `dismiss_public_mood_topic` (def) L325 [PUT /{submission_id}/public-mood/topics/{topic_id}/dismissal] - This post isn't about that topic": leave it out here, and count it against the topic's keywords.
-- `restore_public_mood_topic` (def) L332 [DELETE /{submission_id}/public-mood/topics/{topic_id}/dismissal]
-- `mark_conversation_unrelated` (def) L340 - This retrieved item is not about the post: it is left out of this post's conversation assessments from now on.
-- `restore_conversation_item` (def) L348 [DELETE /{submission_id}/public-mood/conversations/items/{item_id}/unrelated] - Put a left-out item back.
-- `correct_conversation_recommendation` (def) L355 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/correction] - This recommendation is wrong: what it should have been and why.
-- `confirm_conversation_recommendation` (def) L364 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/confirmation] - This recommendation is right.
-- `resolve_conversation_decision` (def) L371 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/resolution] - A lead reviewer settles a disagreement between reviewers about an assessment: until then an assessment whose
-- `mark_conversation_sentiment` (def) L382 - This item's sentiment is read wrongly: what it should be.
-- `clear_conversation_sentiment` (def) L391
-- `clear_conversation_correction` (def) L396 [DELETE /{submission_id}/public-mood/conversations/{assessment_id}/correction]
-- `conversation_evidence_of` (def) L402 [GET /{submission_id}/public-mood/conversations/{assessment_id}/evidence] - Every item an assessment looked at, as it read when the assessment ran (even if the feed has changed since),
-- `rate_public_mood` (def) L411 [PUT /{submission_id}/public-mood/summary/{summary_id}/feedback] - Whether the summary helped; one vote per person, changeable.
-- `unrate_public_mood` (def) L418 [DELETE /{submission_id}/public-mood/summary/{summary_id}/feedback]
-- `schedule_sentiment` (def) L424 [POST /{submission_id}/sentiment/{analysis_id}/schedule] - Run an analysis stopped by Gemini's daily limit again automatically once the limit resets.
-- `sentiment_frame` (def) L431 [GET /{submission_id}/sentiment/{analysis_id}/frame] - The analysed video's frame at t seconds, shown beside findings tied to that moment.
-- `sentiment_image` (def) L439 [GET /{submission_id}/sentiment/{analysis_id}/images/{index}] - One of the images the analysis looked at (1 = the first), shown beside findings about it.
-- `_require_reviewer` (def) L447
-- `rate_finding` (def) L452 [PUT /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - A reviewer marks a finding useful or not an issue (their own vote; changing it replaces it).
-- `clear_finding_rating` (def) L460 [DELETE /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - Take back the reviewer's own vote on a finding.
+## tools/compliance/submissions/submission_router.py (474 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
+- `get_options` (def) L85 [GET /options] - Brands, connected publishing accounts and the allowed values for each field.
+- `list_reviewers` (def) L91 [GET /reviewers] - Reviewers and super admins a creator can send content to (on any of the brands, when given; repeat
+- `review_routing` (def) L98 [GET /review-routing] - Assigned brand managers, with optional reviewers from their saved role hierarchy.
+- `get_hashtag_library` (def) L105 [GET /hashtags] - Hashtags (and the company cashtag) suited to this brand, audience and these platforms, minus any the
+- `list_delegations` (def) L119 [GET /delegations]
+- `delegation_count` (def) L124 [GET /delegations/count]
+- `dashboard` (def) L129 [GET /dashboard] - Recent activity and last-30-days compliance insights for the dashboard, over the content the user can see
+- `ai_usage` (def) L136 [GET /ai-usage] - How many AI runs (sentiment, transcription) the current user has left in the rolling 24-hour window,
+- `list_my_submissions` (def) L143 [GET ] - The current user's submissions (or everyone's), needs-action first.
+- `create_submission` (def) L153 [POST ] - Start a draft.
+- `get_submission` (def) L159 [GET /{submission_id}]
+- `update_submission` (def) L164 [PATCH /{submission_id}] - Save draft fields.
+- `delete_draft` (def) L170 [DELETE /{submission_id}] - Delete a draft: its creator, super admins and Content Managers can.
+- `upload_file` (def) L176 [POST /{submission_id}/files] - Attach a content asset, script, image or supporting document (multipart/form-data).
+- `download_file` (def) L187 [GET /{submission_id}/files/{file_id}] - Stream a file for preview.
+- `transcribe_file` (def) L194 [POST /{submission_id}/files/{file_id}/transcribe] - Regenerate a video's speech transcript in the background (it is generated automatically on upload).
+- `retry_image_read` (def) L200 [POST /{submission_id}/files/{file_id}/read-image] - Queue image OCR and anonymous face detection again after a failed or stalled read.
+- `remove_file` (def) L206 [DELETE /{submission_id}/files/{file_id}]
+- `import_from_canva` (def) L211 [POST /{submission_id}/canva/import] - Export a Canva design and add it as the main content file, exactly like an upload.
+- `reimport_from_canva` (def) L217 [POST /{submission_id}/canva/reimport] - Replace the Canva-imported main file with the design's latest revision; optionally resubmit for review.
+- `run_initial_check` (def) L223 [POST /{submission_id}/check] - Screen the title and caption against the rulebook without submitting.
+- `run_initial_check_stream` (def) L230 [POST /{submission_id}/check/stream] - The same check as /check, streamed as newline-delimited JSON so the page can show its progress: an
+- `context_suggestions` (def) L241 [GET /{submission_id}/context-suggestions] - The Messaging Context the analysis would pick on its own for this post, by kind (the picker's suggestions).
+- `find_duplicates` (def) L250 [GET /{submission_id}/duplicates] - Posts already sent for approval with the same content and caption as this draft, with how their Submission
+- `submit_for_review` (def) L265 [POST /{submission_id}/submit] - Validate required information, snapshot a new version and create a review job.
+- `get_version` (def) L274 [GET /{submission_id}/versions/{version}] - One submitted version as it was: snapshot, video, automated check and decision.
+- `get_history` (def) L280 [GET /{submission_id}/history] - Versions, review jobs and the activity log.
+- `get_sentiment` (def) L286 [GET /{submission_id}/sentiment] - Latest sentiment analysis (or null).
+- `request_sentiment` (def) L296 [POST /{submission_id}/sentiment] - Analyse the current content's tone and reputational risk.
+- `suggest_captions` (def) L308 [POST /{submission_id}/caption-suggestions] - Three captions drafted from the post's images, video transcript and title, in the brand's voice, each
+- `get_public_mood` (def) L316 [GET /{submission_id}/public-mood] - How people online currently feel about the topics this post touches (social listening), with the saved
+- `summarise_public_mood` (def) L324 [POST /{submission_id}/public-mood/summary] - An AI reading of how this post is likely to land given the current mood.
+- `dismiss_public_mood_topic` (def) L333 [PUT /{submission_id}/public-mood/topics/{topic_id}/dismissal] - This post isn't about that topic": leave it out here, and count it against the topic's keywords.
+- `restore_public_mood_topic` (def) L340 [DELETE /{submission_id}/public-mood/topics/{topic_id}/dismissal]
+- `mark_conversation_unrelated` (def) L348 - This retrieved item is not about the post: it is left out of this post's conversation assessments from now on.
+- `restore_conversation_item` (def) L356 [DELETE /{submission_id}/public-mood/conversations/items/{item_id}/unrelated] - Put a left-out item back.
+- `correct_conversation_recommendation` (def) L363 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/correction] - This recommendation is wrong: what it should have been and why.
+- `confirm_conversation_recommendation` (def) L372 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/confirmation] - This recommendation is right.
+- `resolve_conversation_decision` (def) L379 [PUT /{submission_id}/public-mood/conversations/{assessment_id}/resolution] - A lead reviewer settles a disagreement between reviewers about an assessment: until then an assessment whose
+- `mark_conversation_sentiment` (def) L390 - This item's sentiment is read wrongly: what it should be.
+- `clear_conversation_sentiment` (def) L399
+- `clear_conversation_correction` (def) L404 [DELETE /{submission_id}/public-mood/conversations/{assessment_id}/correction]
+- `conversation_evidence_of` (def) L410 [GET /{submission_id}/public-mood/conversations/{assessment_id}/evidence] - Every item an assessment looked at, as it read when the assessment ran (even if the feed has changed since),
+- `rate_public_mood` (def) L419 [PUT /{submission_id}/public-mood/summary/{summary_id}/feedback] - Whether the summary helped; one vote per person, changeable.
+- `unrate_public_mood` (def) L426 [DELETE /{submission_id}/public-mood/summary/{summary_id}/feedback]
+- `schedule_sentiment` (def) L432 [POST /{submission_id}/sentiment/{analysis_id}/schedule] - Run an analysis stopped by Gemini's daily limit again automatically once the limit resets.
+- `sentiment_frame` (def) L439 [GET /{submission_id}/sentiment/{analysis_id}/frame] - The analysed video's frame at t seconds, shown beside findings tied to that moment.
+- `sentiment_image` (def) L447 [GET /{submission_id}/sentiment/{analysis_id}/images/{index}] - One of the images the analysis looked at (1 = the first), shown beside findings about it.
+- `_require_reviewer` (def) L455
+- `rate_finding` (def) L460 [PUT /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - A reviewer marks a finding useful or not an issue (their own vote; changing it replaces it).
+- `clear_finding_rating` (def) L468 [DELETE /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - Take back the reviewer's own vote on a finding.

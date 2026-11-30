@@ -142,6 +142,10 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
 - `ReviewQueueCounts` (class) L9
 
+## models/compliance/review_routing_model.py (14 lines) - Brand Content Managers and the reviewers available below their roles.
+- `ManagerReviewGroup` (class) L7
+- `BrandReviewRouting` (class) L12
+
 ## models/compliance/review_score_model.py (10 lines) - Effective review score fields shared by submission and review queue responses.
 - `ReviewScoreFields` (class) L6
 
