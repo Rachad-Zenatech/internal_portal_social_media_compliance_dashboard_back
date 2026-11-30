@@ -173,7 +173,10 @@ pipelines:
                   git clone /tmp/repo.bundle .
                 fi
                 rm -f /tmp/repo.bundle
+                # Agent/AI tooling lives in the repo only: never keep it on the server.
+                rm -rf .agents .cursor .claude .cursorrules AGENTS.md CLAUDE.md GEMINI.md .antigravityignore
                 echo \"Deploying commit: \$(git rev-parse --short HEAD)\"
+                sudo mkdir -p data data/upload_files && (sudo chown -R 10001:10001 data 2>/dev/null || sudo chmod -R 777 data)
               "
 
               python3 - <<'PY'
