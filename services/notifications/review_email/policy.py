@@ -99,6 +99,8 @@ def due_soon(item: ReviewEmailItem, now: datetime) -> bool:
 def outcome_label(row: dict) -> str:
     detail = details_of(row)
     kind = row["event_kind"]
+    if detail.get("suggestion_only"):
+        return "Feedback complete - suggestions are optional; publish when ready"
     changes = kind in ("CHANGES_REQUESTED", "SCRIPT_CHANGES_REQUESTED", "APPROVAL_REOPENED") or detail.get("decision") == "REQUEST_CHANGES"
     if kind == "SCRIPT_EDITED":
         return "Your reviewer updated your script"

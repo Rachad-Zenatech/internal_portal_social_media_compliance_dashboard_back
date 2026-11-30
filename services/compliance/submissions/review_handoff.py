@@ -6,7 +6,7 @@ from postgresql_db.database import fetch_all, fetch_one
 
 
 def deadline(row):
-    value = row.get("approval_needed_by")
+    value = row.get("approval_needed_by") or row.get("due_at")
     return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
 
 
@@ -35,13 +35,8 @@ async def is_pending(row, conn=None):
 
 
 async def may_edit_text(row, user_id, conn=None):
-    """Keep reviewer text suggestions open until a saved decision's deadline."""
-    from services.compliance.submissions import submission_service as subs
-    if row["status"] != "IN_REVIEW" or not await subs._can_suggest(user_id):
-        return False
-    if row["created_by"] == user_id and not await subs._is_super_admin(user_id):
-        return False
-    return not await is_pending(row, conn) or should_hold(row)
+    """Reviewers leave suggestions as comments; only creators change content."""
+    return False
 
 
 async def require_undecided(conn, row):

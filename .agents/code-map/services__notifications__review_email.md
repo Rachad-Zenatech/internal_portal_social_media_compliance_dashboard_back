@@ -19,7 +19,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `_deliver` (def) L66
 - `deliver` (def) L89
 
-## services/notifications/review_email/policy.py (108 lines) - Select actionable work, respecting assignments, check-ins and the team's calendar.
+## services/notifications/review_email/policy.py (110 lines) - Select actionable work, respecting assignments, check-ins and the team's calendar.
 - `date_value` (def) L10
 - `details_of` (def) L17
 - `item_from_row` (def) L22

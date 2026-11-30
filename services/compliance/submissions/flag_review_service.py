@@ -153,17 +153,9 @@ async def list_for(submission_id: UUID, user_id: UUID) -> List[FlagReview]:
 
 
 async def _reviewable(submission_id: UUID, user_id: UUID) -> Dict[str, Any]:
-    """The submission, if this user may make calls on its flags now: a reviewer, while it's in review."""
     from services.compliance.submissions import submission_service
-
-    row = await submission_service._get_owned_row(submission_id, user_id, manager_can_read=True)
-    if not await submission_service._can_review(user_id):
-        raise HTTPException(status_code=403, detail="Only reviewers can dismiss compliance flags")
-    if row["status"] != "IN_REVIEW":
-        raise HTTPException(status_code=409, detail="Flags can only be dismissed while the content is in review")
-    if row["created_by"] == user_id and not await submission_service._is_super_admin(user_id):
-        raise HTTPException(status_code=403, detail="You can't dismiss flags on your own content; another reviewer needs to")
-    return row
+    await submission_service._get_owned_row(submission_id, user_id, manager_can_read=True)
+    raise HTTPException(403, "Reviews are suggestion-only. Leave feedback on compliance findings in the comments.")
 
 
 async def dismiss(submission_id: UUID, rule_id: UUID, user_id: UUID, req: FlagDismissRequest) -> FlagReview:

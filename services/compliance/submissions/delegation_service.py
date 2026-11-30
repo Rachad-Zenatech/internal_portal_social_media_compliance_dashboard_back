@@ -74,81 +74,8 @@ async def delegated_by(user_id: UUID, versions: Dict[UUID, int]) -> set:
 
 async def delegate(submission_id: UUID, user_id: UUID, req: DelegateRequest) -> Submission:
     from services.compliance.submissions import submission_service as subs
-
-    row = await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
-    if not await subs._can_review(user_id):
-        raise HTTPException(status_code=403, detail="Only reviewers can delegate a review")
-    if row["status"] != "IN_REVIEW":
-        raise HTTPException(status_code=409, detail="Only content that's in review can be delegated")
-    if row["created_by"] == user_id and not await subs._is_super_admin(user_id):
-        raise HTTPException(status_code=403, detail="You can't delegate the review of your own content")
-    if req.to_user_id == user_id:
-        raise HTTPException(status_code=422, detail="Pick someone other than yourself")
-    # Any reviewer can take it over, whatever brands they work on (they can open it once it's delegated to them).
-    eligible = await subs._reviewer_ids(exclude=await subs._creator_exclusion(row["created_by"]))
-    if req.to_user_id not in eligible:
-        raise HTTPException(status_code=422, detail="That person can't review content")
-    # No passing it around: each person delegates a version once (and it can never go back to anyone on it, below).
-    if await has_delegated(submission_id, row["current_version"], user_id):
-        raise HTTPException(status_code=409,
-                            detail="You've already delegated this post. Review it yourself, or wait for the delegate.")
-    if req.to_user_id in (row.get("reviewer_ids") or []):
-        raise HTTPException(status_code=409, detail="That person already has this post to review")
-
-    note = (req.note or "").strip() or None
-    version = row["current_version"]
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.transaction():
-            current = await conn.fetchrow(
-                "SELECT status, reviewer_ids FROM content_submissions WHERE id = $1 FOR UPDATE", submission_id
-            )
-            if current["status"] != "IN_REVIEW":
-                raise HTTPException(status_code=409, detail="Someone just decided on this; refresh to see it")
-            reviewers = list(current["reviewer_ids"] or [])
-            # Sent to no one in particular: the delegator takes it on, so they keep seeing it once it's narrowed.
-            if not reviewers:
-                reviewers.append(user_id)
-            elif user_id not in reviewers:
-                # A super admin who wasn't on it: they stay on it too.
-                reviewers.append(user_id)
-            reviewers.append(req.to_user_id)
-            await conn.execute(
-                "UPDATE content_submissions SET reviewer_ids = $2::uuid[], updated_at = NOW() WHERE id = $1",
-                submission_id, reviewers,
-            )
-            names = {
-                r["id"]: r["full_name"] or r["email"]
-                for r in await conn.fetch("SELECT id, full_name, email FROM users WHERE id = ANY($1::uuid[])",
-                                          [user_id, req.to_user_id])
-            }
-            await conn.execute(
-                """
-                INSERT INTO content_review_delegations (submission_id, version_number, from_user_id, to_user_id, note)
-                VALUES ($1, $2, $3, $4, $5)
-                """,
-                submission_id, version, user_id, req.to_user_id, note,
-            )
-            await subs._add_event(
-                conn, submission_id, "DELEGATED",
-                f"Version {version}: review delegated by {names.get(user_id, 'a reviewer')} "
-                f"to {names.get(req.to_user_id, 'another reviewer')}",
-                user_id,
-                {"version": version, "from_user_id": str(user_id), "to_user_id": str(req.to_user_id), "note": note},
-            )
-
-    await log_audit_event("content_submission", str(submission_id), "REVIEW_DELEGATED", user_id,
-                          {"reference_code": row["reference_code"], "version": version,
-                           "to_user_id": str(req.to_user_id), "note": note})
-    who = names.get(user_id, "A reviewer")
-    await subs._notify(
-        [req.to_user_id],
-        f"{row['reference_code']} was delegated to you",
-        f"{who} asked you to review \"{row['title']}\" (version {version})." + (f" \"{note}\"" if note else ""),
-        f"/submissions/{submission_id}",
-        submission_id,
-    )
-    return await subs.get_submission(submission_id, user_id)
+    await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
+    raise HTTPException(403, "Reviews are suggestion-only. The creator chooses who receives the post.")
 
 
 _SELECT = """

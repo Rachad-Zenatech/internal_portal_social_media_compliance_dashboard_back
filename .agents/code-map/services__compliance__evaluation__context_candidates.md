@@ -4,5 +4,5 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/evaluation/context_candidates.py (10 lines) - Assemble context reviews, including rules that always require a contextual decision.
+## services/compliance/evaluation/context_candidates.py (11 lines) - Assemble context reviews, including rules that always require a contextual decision.
 - `for_post` (def) L5

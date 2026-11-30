@@ -38,58 +38,33 @@ async def approvals(rows, conn=None):
 async def enrich(items, rows, user_id):
     from services.compliance.submissions import submission_service as subs
 
-    owners = await approvals(rows)
     from services.compliance.submissions import review_handoff
-    pending = await review_handoff.decisions(rows)
-    can_suggest = await subs._can_suggest(user_id) if owners or pending else False
-    is_super = await subs._is_super_admin(user_id) if can_suggest else False
-    now = datetime.now(timezone.utc)
+    can_suggest = await subs._can_suggest(user_id)
     for item, row in zip(items, rows):
-        if row["id"] in pending:
-            item.review_decision_pending = True
-            item.suggestions_until = review_handoff.deadline(row)
-            item.can_suggest_after_approval = bool(can_suggest and (row["created_by"] != user_id or is_super) and review_handoff.should_hold(row, now))
-            for name in ("can_review", "can_approve", "can_delegate", "can_manage_approval"):
-                if hasattr(item, name):
-                    setattr(item, name, False)
-            continue
-        state = access(row, user_id, can_suggest, owners.get(row["id"]), now)
-        item.suggestions_until = state["suggestions_until"]
-        item.can_suggest_after_approval = state["can_suggest_after_approval"]
-        if row["status"] == "APPROVED":
-            item.can_manage_approval = item.can_manage_approval and state["may_manage"]
+        for name in ("can_review", "can_approve", "can_delegate", "can_manage_approval"):
+            if hasattr(item, name):
+                setattr(item, name, False)
+        item.review_decision_pending = False
+        item.suggestions_until = review_handoff.deadline(row)
+        item.can_suggest_after_approval = bool(
+            row["status"] == "IN_REVIEW" and can_suggest and row["created_by"] != user_id
+            and review_handoff.should_hold(row))
     return items
 
 
 async def require_manager(row, user_id):
-    if (await approvals([row])).get(row["id"]) != user_id:
-        raise HTTPException(status_code=403, detail="This post is already approved. Other reviewers can only leave suggestions before the approval deadline.")
+    raise HTTPException(403, "Only the creator controls the final post. Reviewers can leave suggestions during the review window.")
 
 
 async def require_comment(row, user_id, conn=None):
     from services.compliance.submissions import submission_service as subs
     from services.compliance.submissions import review_handoff
 
-    if row["status"] == "CHANGES_REQUESTED" and row["created_by"] != user_id:
-        owners = await review_handoff.decisions([row], conn, statuses=("CHANGES_REQUESTED",))
-        owner = owners.get(row["id"])
-        if owner and owner["decided_by"] == user_id:
-            return
-        if review_handoff.deadline(row) and not review_handoff.should_hold(row):
-            raise HTTPException(403, "The suggestion window is closed. The post is now with its creator.")
-
-    if row["status"] == "IN_REVIEW" and row["created_by"] != user_id and await review_handoff.is_pending(row, conn):
-        if not review_handoff.should_hold(row) or not await subs._can_suggest(user_id):
-            raise HTTPException(403, "The suggestion deadline has passed. Wait for the creator handoff.")
+    if row["created_by"] == user_id:
         return
-
-    if row["status"] != "APPROVED" or row["created_by"] == user_id:
-        return
-    owner = (await approvals([row], conn)).get(row["id"])
-    if owner == user_id:
-        return
-    if not access(row, user_id, await subs._can_suggest(user_id), owner)["can_suggest_after_approval"]:
-        raise HTTPException(status_code=403, detail="The suggestion window is closed. Comments on this approved post are read-only.")
+    if (row["status"] != "IN_REVIEW" or not review_handoff.should_hold(row)
+            or not await subs._can_suggest(user_id)):
+        raise HTTPException(403, "The suggestion window is closed. Only the creator can update this post.")
 
 
 def publishing_access(row, now=None):

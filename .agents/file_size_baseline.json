@@ -6,7 +6,7 @@
   },
   "files": {
     "models/compliance/submission_model.py": {
-      "max_lines": 609,
+      "max_lines": 598,
       "reason": "Over the limit when the check was introduced; split it when you next work on it."
     },
     "postgresql_db/schemas/setup_compliance_schema.py": {
@@ -42,7 +42,7 @@
       "reason": "Over the limit when the check was introduced; split it when you next work on it."
     },
     "services/compliance/submissions/submission_service.py": {
-      "max_lines": 2555,
+      "max_lines": 2461,
       "reason": "Over the limit when the check was introduced; split it when you next work on it."
     },
     "services/notifications/rabbitmq_service.py": {

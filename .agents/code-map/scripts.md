@@ -30,6 +30,16 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
     - `test_link_token_does_not_grant_api_or_invalid_page_access` (def) L39
     - `test_link_token_cannot_write_to_manual_page_routes` (def) L46
 
+## scripts/feedback_queue_eval.py (62 lines) - Offline regressions for feedback queue SQL and its public API contract.
+- `FeedbackQueueTests` (class) L14
+    - `setUp` (def) L15
+    - `ids` (def) L30
+    - `test_awaiting_feedback_tracks_actual_review_handoff` (def) L34
+    - `test_completed_feedback_includes_both_legacy_outcomes` (def) L37
+    - `test_queues_are_disjoint_and_counts_match_their_rows` (def) L41
+    - `test_public_contract_supports_new_and_legacy_clients` (def) L47
+    - `test_completed_feedback_has_no_legacy_thirty_day_cutoff` (def) L55
+
 ## scripts/mood_ml.py (144 lines) - Offline tool for the public-mood decision model.
 - `_show` (def) L35
 - `_status` (def) L39
