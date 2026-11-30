@@ -346,10 +346,14 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_service.py (2454 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
+- services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
+- services/compliance/submissions/text_suggestion_access.py (16 lines) - Proposals use the feedback window; they never grant direct content-editing access.
 - services/compliance/submissions/text_suggestion_alternatives.py (58 lines) - Keep overlapping proposals as attributed alternatives when the creator accepts an edit.
 - services/compliance/submissions/text_suggestion_diff.py (153 lines) - Safe, independent HTML text changes; structural edits are one atomic formatting suggestion.
+- services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.
 - services/compliance/submissions/text_suggestion_groups.py (73 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
 - services/compliance/submissions/text_suggestion_legacy_groups.py (42 lines) - Read old word-fragment suggestions as one phrase without discarding IDs or replies.
+- services/compliance/submissions/text_suggestion_service.py (178 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
 - services/compliance/submissions/video_footage_service.py (18 lines) - Save the creator's footage answer and invalidate checks only when it changes.
 - services/microsoft_graph/graph_service.py (284 lines) - Microsoft Graph API client for employee profile sync.
 - services/microsoft_graph/graph_sync_job.py (132 lines) - Periodic Microsoft Graph sync for already-known employees.
@@ -414,6 +418,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - tools/compliance/submissions/submission_flag_router.py (81 lines) - Creator dismissal requests and reviewers' calls on compliance flags.
 - tools/compliance/submissions/submission_review_router.py (95 lines) - Review decisions, hand-offs and comments for content submissions.
 - tools/compliance/submissions/submission_router.py (466 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
+- tools/compliance/submissions/text_suggestion_router.py (38 lines) - Persist individual reviewer suggestions and creator decisions.
 - tools/microsoft_graph/graph_router.py (46 lines) - Graph User Search Router Exposes a search endpoint that proxies Microsoft Graph /v1.0/users?$search=...
 - tools/notifications/message_hub_router.py (70 lines) - Message Hub endpoints for the topbar servers dropdown (mounted at /api/message-hub, authenticated).
 - tools/notifications/notification_router.py (100 lines) - notification router (notifications)

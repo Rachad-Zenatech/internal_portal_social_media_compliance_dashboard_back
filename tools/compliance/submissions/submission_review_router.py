@@ -14,9 +14,11 @@ from services.compliance.submissions import submission_service as svc
 from services.shared.auth.auth_service import get_current_user_id_dependency
 
 from tools.compliance.submissions.post_text_review_router import router as text_review_router
+from tools.compliance.submissions.text_suggestion_router import router as suggestion_router
 
 router = APIRouter()
 router.include_router(text_review_router)
+router.include_router(suggestion_router)
 CurrentUser = Annotated[UUID, Depends(get_current_user_id_dependency)]
 
 
@@ -88,5 +90,5 @@ async def get_caption_review(submission_id: UUID, user_id: CurrentUser):
 
 @router.patch("/{submission_id}/caption-review", response_model=CaptionReview)
 async def save_review_caption(submission_id: UUID, data: CaptionEditRequest, user_id: CurrentUser):
-    """Reviewers and suggesting reviewers save caption wording directly, with conflict detection."""
+    """Older reviewer clients create pending text suggestions, with conflict detection."""
     return await caption_review_service.save_caption(submission_id, user_id, data)
