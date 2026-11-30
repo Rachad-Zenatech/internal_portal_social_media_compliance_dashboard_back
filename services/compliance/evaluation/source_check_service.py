@@ -249,7 +249,10 @@ async def run(
     inventory = claims if claims is not None else await source_claim_coverage.identify(source_claim_coverage.post_body(text), _ask, MODELS, MAX_CLAIMS)
     if inventory is None:
         result.ai_failed = True
-        inventory = []
+        inventory = source_claim_inventory.ClaimBatch(complete=False)
+    if claims is None:
+        from .financial_evidence import complete_inventory
+        inventory = complete_inventory(source_claim_coverage.post_body(text), inventory)
 
     # Named sources an attached document or a read source link stands in for are covered by that source.
     reading: List[Tuple[SourceCheck, Optional[Tuple[str, str]]]] = []

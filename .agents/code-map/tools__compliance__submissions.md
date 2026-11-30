@@ -160,19 +160,19 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `unconfirm_flag` (def) L72 [DELETE /{submission_id}/flags/{rule_id}/confirm] - Take back a confirmation.
 - `flag_outcomes` (def) L78 [GET /{submission_id}/flag-outcomes]
 
-## tools/compliance/submissions/submission_review_router.py (92 lines) - Review decisions, hand-offs and comments for content submissions.
-- `publishing_access` (def) L23 [GET /{submission_id}/publishing-access]
-- `review_submission` (def) L28 [POST /{submission_id}/review] - Reviewer decision on the version in review: approve (schedule it, or publish now) or request changes.
-- `delegate_review` (def) L35 [POST /{submission_id}/delegate] - Reviewer hands the post in review to another reviewer; the delegator keeps seeing it and can still decide.
-- `submission_delegations` (def) L41 [GET /{submission_id}/delegations] - Every review hand-off on this post.
-- `reopen_approval` (def) L47 [POST /{submission_id}/reopen] - Reviewer takes back an approval and sends the content to its creator as changes requested.
-- `reschedule` (def) L53 [POST /{submission_id}/reschedule] - Reviewer moves approved content to a new publish time; the approval stands.
-- `list_comments` (def) L59 [GET /{submission_id}/comments] - Review comments on every version, oldest first.
-- `add_comment` (def) L65 [POST /{submission_id}/comments] - Add a comment on the current version (reviewers and the creator), optionally pinned to a video time range.
-- `update_comment` (def) L71 [PATCH /{submission_id}/comments/{comment_id}] - Mark a comment resolved (or reopen it).
-- `delete_comment` (def) L77 [DELETE /{submission_id}/comments/{comment_id}] - Delete your own comment.
-- `get_caption_review` (def) L83 [GET /{submission_id}/caption-review] - Current captions and the attributed before/after history, visible to post participants.
-- `save_review_caption` (def) L89 [PATCH /{submission_id}/caption-review] - Reviewers and suggesting reviewers save caption wording directly, with conflict detection.
+## tools/compliance/submissions/submission_review_router.py (95 lines) - Review decisions, hand-offs and comments for content submissions.
+- `publishing_access` (def) L25 [GET /{submission_id}/publishing-access]
+- `review_submission` (def) L30 [POST /{submission_id}/review] - Reviewer decision on the version in review: approve (schedule it, or publish now) or request changes.
+- `delegate_review` (def) L37 [POST /{submission_id}/delegate] - Reviewer hands the post in review to another reviewer; the delegator keeps seeing it and can still decide.
+- `submission_delegations` (def) L43 [GET /{submission_id}/delegations] - Every review hand-off on this post.
+- `reopen_approval` (def) L49 [POST /{submission_id}/reopen] - Reviewer takes back an approval and sends the content to its creator as changes requested.
+- `reschedule` (def) L55 [POST /{submission_id}/reschedule] - Reviewer moves approved content to a new publish time; the approval stands.
+- `list_comments` (def) L61 [GET /{submission_id}/comments] - Review comments on every version, oldest first.
+- `add_comment` (def) L67 [POST /{submission_id}/comments] - Add a comment on the current version (reviewers and the creator), optionally pinned to a video time range.
+- `update_comment` (def) L73 [PATCH /{submission_id}/comments/{comment_id}] - Mark a comment resolved (or reopen it).
+- `delete_comment` (def) L79 [DELETE /{submission_id}/comments/{comment_id}] - Delete your own comment.
+- `get_caption_review` (def) L85 [GET /{submission_id}/caption-review] - Current captions and the attributed before/after history, visible to post participants.
+- `save_review_caption` (def) L91 [PATCH /{submission_id}/caption-review] - Older reviewer clients create pending text suggestions, with conflict detection.
 
 ## tools/compliance/submissions/submission_router.py (466 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
 - `get_options` (def) L84 [GET /options] - Brands, connected publishing accounts and the allowed values for each field.
@@ -225,3 +225,10 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `_require_reviewer` (def) L447
 - `rate_finding` (def) L452 [PUT /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - A reviewer marks a finding useful or not an issue (their own vote; changing it replaces it).
 - `clear_finding_rating` (def) L460 [DELETE /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - Take back the reviewer's own vote on a finding.
+
+## tools/compliance/submissions/text_suggestion_router.py (38 lines) - Persist individual reviewer suggestions and creator decisions.
+- `get_suggestions` (def) L15 [GET /{submission_id}/text-suggestions]
+- `suggest_text` (def) L20 [POST /{submission_id}/text-suggestions]
+- `decide_suggestion` (def) L25 [PATCH /{submission_id}/text-suggestions/{suggestion_id}]
+- `edit_session` (def) L30 [POST /{submission_id}/text-edit-session]
+- `reply_to_suggestion` (def) L35 [POST /{submission_id}/text-suggestions/{suggestion_id}/replies]
