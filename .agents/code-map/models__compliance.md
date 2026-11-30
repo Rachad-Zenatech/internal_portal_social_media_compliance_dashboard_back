@@ -74,6 +74,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `DuplicateMatch` (class) L19 - A post already sent for approval with the same content and caption.
 - `DuplicateReport` (class) L34 - Earlier posts with the same content and caption.
 
+## models/compliance/flag_outcome_model.py (17 lines) - Read-only history of reviewers' flag decisions.
+- `FlagOutcome` (class) L8
+
 ## models/compliance/flag_review_model.py (82 lines) - Reviewers' calls on automated compliance flags: dismissing a false alarm, with a reason.
 - `FlagDismissRequest` (class) L21
 - `FlagReview` (class) L27
@@ -83,7 +86,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `FindingVerdict` (class) L60 - A reviewer's call on a finding, kept as a labelled example: the flag was right, or it was a false alarm.
 - `RuleFlagStats` (class) L74
 
-## models/compliance/image_provenance_model.py (17 lines) - Saved AI-image disclosure and whether the creator explicitly answered the question.
+## models/compliance/image_provenance_model.py (19 lines) - Saved AI-image disclosure and whether the creator explicitly answered the question.
 - `ImageProvenanceFields` (class) L6
 
 ## models/compliance/performance_model.py (119 lines) - Post performance: how published posts are doing on each platform, and whether the reaction is still positive.
@@ -261,37 +264,37 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `VideoScriptOptions` (class) L12
 - `SubmissionCreate` (class) L17
 
-## models/compliance/submission_model.py (599 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
+## models/compliance/submission_model.py (598 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - `BrandOption` (class) L59
 - `AccountOption` (class) L64
 - `SubmissionOptions` (class) L76
 - `ReviewerOption` (class) L86 - Someone a creator can send content to for review.
 - `SubmissionUpdate` (class) L96
-- `TranscriptSegment` (class) L134
-- `SubmissionFile` (class) L142
-- `AnalysisStep` (class) L168 - One part of the post still being read before the rulebook check can score it.
-- `AnalysisProgress` (class) L179 - How far the post's reading has got and when the score is expected.
-- `SubmissionSummary` (class) L191
-- `Submission` (class) L258
-- `SubmissionVersion` (class) L327
-- `VersionView` (class) L334 - One submitted version as it was: what was sent, its video, its automated check and its decision.
-- `ReviewJob` (class) L346
-- `ReviewDecisionRequest` (class) L368 - A reviewer's decision on the version currently in review.
-- `ReopenRequest` (class) L390 - A reviewer takes back an approval and sends the content to its creator with what to change.
-- `RescheduleRequest` (class) L399 - A reviewer moves approved content to a different publish time.
-- `DelegateRequest` (class) L404 - A reviewer hands the post in review to someone else; they stay on it and still see its status.
-- `Delegation` (class) L413 - One hand-off of a post in review, with where the post stands now.
-- `ReviewCommentCreate` (class) L438
-    - `_region_is_whole` (def) L454
-- `ReviewCommentUpdate` (class) L465
-- `ReviewComment` (class) L469
-- `SubmissionHistory` (class) L496
-- `ReviewQueueItem` (class) L502 - A submitted post (video, image, carousel, text, ad or blog), as the Content Screener lists it.
-- `DashboardActivity` (class) L557 - One recent thing that happened to content the viewer can see.
-- `DashboardFinding` (class) L569 - A rulebook rule and how often it was flagged on content sent for review.
-- `DashboardSummary` (class) L576 - The dashboard's activity feed and last-30-days compliance insights, over the content the viewer can see.
-- `SubmitRequest` (class) L590
-- `SubmitResult` (class) L596
+- `TranscriptSegment` (class) L133
+- `SubmissionFile` (class) L141
+- `AnalysisStep` (class) L167 - One part of the post still being read before the rulebook check can score it.
+- `AnalysisProgress` (class) L178 - How far the post's reading has got and when the score is expected.
+- `SubmissionSummary` (class) L190
+- `Submission` (class) L257
+- `SubmissionVersion` (class) L326
+- `VersionView` (class) L333 - One submitted version as it was: what was sent, its video, its automated check and its decision.
+- `ReviewJob` (class) L345
+- `ReviewDecisionRequest` (class) L367 - A reviewer's decision on the version currently in review.
+- `ReopenRequest` (class) L389 - A reviewer takes back an approval and sends the content to its creator with what to change.
+- `RescheduleRequest` (class) L398 - A reviewer moves approved content to a different publish time.
+- `DelegateRequest` (class) L403 - A reviewer hands the post in review to someone else; they stay on it and still see its status.
+- `Delegation` (class) L412 - One hand-off of a post in review, with where the post stands now.
+- `ReviewCommentCreate` (class) L437
+    - `_region_is_whole` (def) L453
+- `ReviewCommentUpdate` (class) L464
+- `ReviewComment` (class) L468
+- `SubmissionHistory` (class) L495
+- `ReviewQueueItem` (class) L501 - A submitted post (video, image, carousel, text, ad or blog), as the Content Screener lists it.
+- `DashboardActivity` (class) L556 - One recent thing that happened to content the viewer can see.
+- `DashboardFinding` (class) L568 - A rulebook rule and how often it was flagged on content sent for review.
+- `DashboardSummary` (class) L575 - The dashboard's activity feed and last-30-days compliance insights, over the content the viewer can see.
+- `SubmitRequest` (class) L589
+- `SubmitResult` (class) L595
 
 ## models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - `SubmissionSteps` (class) L8 - How far a post has got through the five steps a creator works through (see post_steps_service).

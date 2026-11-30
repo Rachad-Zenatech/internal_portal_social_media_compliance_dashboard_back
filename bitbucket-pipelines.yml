@@ -48,12 +48,12 @@ pipelines:
               SG_ID="${AWS_SECURITY_GROUP_ID:-}"
 
               cleanup() {
-                rm -f ec2-key.pem /tmp/git-crypt-key
+                rm -f ec2-key.pem /tmp/git-crypt-key /tmp/repo.bundle /tmp/ec2.env
                 if [ "$AWS_SG_AUTHORIZED" -eq 1 ] && [ -n "$RUNNER_IP" ] && [ -n "$SG_ID" ]; then
                   aws ec2 revoke-security-group-ingress \
                     --region "$AWS_REGION_VAL" \
                     --group-id "$SG_ID" \
-                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" || true
+                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" > /dev/null 2>&1 || true
                 fi
               }
               trap cleanup EXIT
@@ -95,7 +95,7 @@ pipelines:
                       line = line[7:].strip()
                   k, v = line.split("=", 1)
                   k, v = k.strip(), v.strip()
-                  if k == "EC2_SSH_KEY" and "-----BEGIN" in v and "-----END" not in v:
+                  if k == "EC2_SSH_KEY" and "-----END" not in v and (v.strip() in ("", '"', "'") or "-----BEGIN" in v):
                       kl = [v.lstrip("\"'")]
                       while i < len(raw_lines):
                           nxt = raw_lines[i]
@@ -124,40 +124,85 @@ pipelines:
                 exit 1
               fi
 
-              if [ -n "$AWS_KEY" ] && [ -n "$AWS_SECRET" ] && [ -n "$SG_ID" ]; then
+              if [ -n "$AWS_KEY" ] && [ -n "$AWS_SECRET" ]; then
                 pip install --no-cache-dir awscli
                 export AWS_ACCESS_KEY_ID="$AWS_KEY"
                 export AWS_SECRET_ACCESS_KEY="$AWS_SECRET"
-                RUNNER_IP="$(curl -fsS https://api.ipify.org)"
-                aws ec2 authorize-security-group-ingress \
-                  --region "$AWS_REGION_VAL" \
-                  --group-id "$SG_ID" \
-                  --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" || true
-                AWS_SG_AUTHORIZED=1
+                if [ -z "$SG_ID" ]; then
+                  SG_ID="$(aws ec2 describe-instances --region "$AWS_REGION_VAL" --filters "Name=dns-name,Values=$EC2_HOST" --query "Reservations[0].Instances[0].SecurityGroups[0].GroupId" --output text 2>/dev/null || true)"
+                  if [ -z "$SG_ID" ] || [ "$SG_ID" = "None" ]; then
+                    SG_ID="$(aws ec2 describe-instances --region "$AWS_REGION_VAL" --filters "Name=ip-address,Values=$EC2_HOST" --query "Reservations[0].Instances[0].SecurityGroups[0].GroupId" --output text 2>/dev/null || true)"
+                  fi
+                  [ "$SG_ID" = "None" ] && SG_ID=""
+                fi
+                if [ -n "$SG_ID" ]; then
+                  RUNNER_IP="$(curl -fsS https://api.ipify.org)"
+                  aws ec2 authorize-security-group-ingress \
+                    --region "$AWS_REGION_VAL" \
+                    --group-id "$SG_ID" \
+                    --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" > /dev/null 2>&1 || true
+                  AWS_SG_AUTHORIZED=1
+                else
+                  echo "WARNING: Could not determine AWS_SECURITY_GROUP_ID; skipping SG SSH authorization."
+                fi
               fi
 
+              export EC2_SSH_KEY
               install -m 600 /dev/null ec2-key.pem
-              printf '%s\n' "$EC2_SSH_KEY" | tr -d '\r' > ec2-key.pem
+              python3 - <<'PY' > ec2-key.pem
+              import os, re
+              v = os.environ.get("EC2_SSH_KEY", "").replace("\r", "").replace("\\n", "\n").strip().strip("\"'")
+              m = re.match(r"^(-----BEGIN [^-]+-----)\s*(.*?)\s*(-----END [^-]+-----)$", v, re.DOTALL)
+              if m and "\n" not in m.group(2).strip():
+                  body = re.sub(r"\s+", "", m.group(2))
+                  wrapped = "\n".join(body[j:j+64] for j in range(0, len(body), 64))
+                  v = f"{m.group(1)}\n{wrapped}\n{m.group(3)}"
+              print(v)
+              PY
 
+              git bundle create /tmp/repo.bundle HEAD
+              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/repo.bundle "$EC2_USER@$EC2_HOST":/tmp/repo.bundle
               ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
                 set -e
                 mkdir -p ~/internal_portal_social_media_compliance_dashboard_back
                 cd ~/internal_portal_social_media_compliance_dashboard_back
                 if [ -d .git ]; then
-                  git fetch origin main
-                  git reset --hard origin/main
+                  git fetch /tmp/repo.bundle HEAD
+                  git reset --hard FETCH_HEAD
                 else
-                  git clone https://bitbucket.org/epazztech/at-ca-socialmedia-backend.git .
+                  git clone /tmp/repo.bundle .
                 fi
+                rm -f /tmp/repo.bundle
                 echo \"Deploying commit: \$(git rev-parse --short HEAD)\"
               "
 
-              scp -o StrictHostKeyChecking=no -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_social_media_compliance_dashboard_back/.env
+              python3 - <<'PY'
+              from pathlib import Path
+              raw_lines = Path(".env.production").read_text(encoding="utf-8-sig", errors="replace").splitlines()
+              out, i = [], 0
+              while i < len(raw_lines):
+                  line = raw_lines[i]
+                  i += 1
+                  s = line.strip()
+                  if s.startswith("EC2_SSH_KEY="):
+                      v = s.split("=", 1)[1].strip()
+                      if "-----END" not in v and (v.strip() in ("", '"', "'") or "-----BEGIN" in v):
+                          while i < len(raw_lines):
+                              nxt = raw_lines[i]
+                              i += 1
+                              if "-----END" in nxt:
+                                  break
+                      continue
+                  out.append(line)
+              Path("/tmp/ec2.env").write_text("\n".join(out) + "\n", encoding="utf-8")
+              PY
+              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_social_media_compliance_dashboard_back/.env
+              scp -o StrictHostKeyChecking=no -i ec2-key.pem /tmp/ec2.env "$EC2_USER@$EC2_HOST":~/internal_portal_social_media_compliance_dashboard_back/.env.production
 
               ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
                 set -e
                 cd ~/internal_portal_social_media_compliance_dashboard_back
-                chmod 600 .env
+                chmod 600 .env .env.production
                 if sudo docker compose version >/dev/null 2>&1; then
                   COMPOSE="sudo docker compose"
                 elif sudo /usr/local/bin/docker-compose version >/dev/null 2>&1; then
@@ -168,6 +213,11 @@ pipelines:
                   sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
                   COMPOSE="sudo docker compose"
                 fi
+                $COMPOSE version
+                $COMPOSE -f docker-compose.prod.yml config --quiet
                 $COMPOSE -f docker-compose.prod.yml up -d --build --remove-orphans
+                $COMPOSE -f docker-compose.prod.yml ps
                 sudo docker image prune -f
+                sudo docker builder prune -f --filter until=24h 2>/dev/null || true
+                df -h /
               '

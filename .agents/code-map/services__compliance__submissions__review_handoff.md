@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/review_handoff.py (108 lines) - Save a review outcome now; hand the post to its creator after suggestions close.
+## services/compliance/submissions/review_handoff.py (109 lines) - Save a review outcome now; hand the post to its creator after suggestions close.
 - `deadline` (def) L8
 - `should_hold` (def) L13
 - `decisions` (def) L18
@@ -15,4 +15,4 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `revision_deadline` (def) L60
 - `save_outcome` (def) L70
 - `notify_now` (def) L84
-- `record_outcome` (def) L100
+- `record_outcome` (def) L101

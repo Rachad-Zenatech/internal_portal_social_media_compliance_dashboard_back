@@ -16,7 +16,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## postgresql_db/schemas/compliance_rule_tables.py (60 lines) - Create compliance rule tables and their backward-compatible columns.
 - `create_rule_tables` (def) L4
 
-## postgresql_db/schemas/creator_flag_dismissal_requests_schema.py (19 lines) - Schema for creator requests that a reviewer dismiss a compliance finding.
+## postgresql_db/schemas/creator_flag_dismissal_requests_schema.py (22 lines) - Schema for creator requests that a reviewer dismiss a compliance finding.
 - `ensure_creator_flag_dismissal_requests` (def) L4
 
 ## postgresql_db/schemas/notifications_schema.py (44 lines) - notifications schema (schemas)
@@ -106,16 +106,16 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## postgresql_db/schemas/setup_teams_schema.py (40 lines) - Microsoft Teams direct messages: where each person's chat with the portal's bot is, so notifications can reach them there.
 - `setup` (def) L13
 
-## postgresql_db/schemas/submission_tables_schema.py (487 lines) - Submission table definitions, grouped by the feature records they store.
+## postgresql_db/schemas/submission_tables_schema.py (490 lines) - Submission table definitions, grouped by the feature records they store.
 - `_create_core_records` (def) L4
-- `_create_access_and_approvals` (def) L98
-- `_create_media_metadata` (def) L129
-- `_create_review_history` (def) L199
-- `_create_script_stage` (def) L240
-- `_create_flag_verdicts` (def) L314
-- `_create_comments_and_delegations` (def) L361
-- `_create_sentiment_records` (def) L413
-- `setup_submission_tables` (def) L476 - The original DDL batch remains atomic across the feature-specific statements.
+- `_create_access_and_approvals` (def) L100
+- `_create_media_metadata` (def) L131
+- `_create_review_history` (def) L202
+- `_create_script_stage` (def) L243
+- `_create_flag_verdicts` (def) L317
+- `_create_comments_and_delegations` (def) L364
+- `_create_sentiment_records` (def) L416
+- `setup_submission_tables` (def) L479 - The original DDL batch remains atomic across the feature-specific statements.
 
 ## postgresql_db/schemas/video_footage_schema.py (12 lines) - Additive video-footage declaration and cached local disclosure scan.
 - `ensure_video_footage` (def) L4
