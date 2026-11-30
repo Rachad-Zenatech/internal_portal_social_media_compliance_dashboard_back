@@ -1,4 +1,4 @@
-"""Direct reviewer text edits, serialized with decisions and attributed in the existing event log."""
+"""Legacy revision history and review helpers; reviewer saves now create pending text suggestions."""
 import json
 from services.compliance.submissions.review_caption_format import saved_html
 
@@ -72,24 +72,18 @@ async def get_review(submission_id, user_id):
 
 
 async def save_review(submission_id, user_id, data):
-    from services.compliance.submissions import submission_service as subs
-    visible = await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
-    require_text_post(visible)
+    from . import submission_service as subs
+    from .text_suggestion_service import get_state, save_suggestions
+    from models.compliance.text_suggestion_model import TextSuggestionSave
+    row = await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
+    require_text_post(row)
     async with get_pool().acquire() as conn:
-        async with conn.transaction():
-            row = await conn.fetchrow("SELECT * FROM content_submissions WHERE id = $1 AND deleted_at IS NULL FOR UPDATE", submission_id)
-            require_same_assignment(visible, row)
-            require_text_post(row)
-            if not await may_edit(row, user_id, conn):
-                raise HTTPException(403, "Only other reviewers can edit post text while it is in review.")
-            edits = await edits_for(conn, submission_id)
-            require_base(row, edits, data)
-            html = saved_html(data.text, data.html, row.get("caption_text") or "", row.get("caption_html"))
-            if data.text == (row.get("caption_text") or "") and html == row.get("caption_html"):
-                return state_for(row, edits, True)
-            await write_edit(conn, row, user_id, data.text, html=html)
-            updated = dict(row, caption_text=data.text, caption_html=html)
-            return state_for(updated, await edits_for(conn, submission_id), True)
+        require_base(row, await edits_for(conn, submission_id), data)
+    state = await get_state(submission_id, user_id)
+    if state.text != data.base_text:
+        raise HTTPException(409, "The text changed. Reopen Edit text before suggesting changes.")
+    await save_suggestions(submission_id, user_id, TextSuggestionSave(revision=state.revision, text=data.text, html=data.html))
+    return await get_review(submission_id, user_id)
 
 
 async def write_edit(conn, row, user_id, text, *, html=None):
@@ -113,12 +107,15 @@ async def write_edit(conn, row, user_id, text, *, html=None):
 async def lock_decision(conn, row):
     """Do not let approval based on an earlier text/check race with an edit."""
     current = await conn.fetchrow(
-        "SELECT status, caption_text, content_edited_at, latest_check FROM content_submissions WHERE id = $1 FOR UPDATE",
+        "SELECT status, caption_text, content_edited_at, latest_check, review_text_suggestions, review_text_edit_session FROM content_submissions WHERE id = $1 FOR UPDATE",
         row["id"],
     )
-    if row.get("content_type") == "TEXT_POST" and current and any(
-        current.get(key) != row.get(key) for key in ("caption_text", "content_edited_at", "latest_check")
-    ):
+    from .text_suggestion_service import suggestions_changed
+    from .text_edit_session import require_finished
+    if current:
+        require_finished(current)
+    if row.get("content_type") == "TEXT_POST" and current and (suggestions_changed(row, current) or any(
+        current.get(key) != row.get(key) for key in ("caption_text", "content_edited_at", "latest_check"))):
         raise HTTPException(409, "The post text or its check changed. Refresh and check the latest text before deciding.")
     return current["status"] if current else None
 

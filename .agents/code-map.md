@@ -13,11 +13,11 @@ to find the right file.
 | .agents/code-map/mcp_tools.md | 3 | 1 KB |
 | .agents/code-map/mcp_tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/mcp_tools__shared.md | 1 | 1 KB |
-| .agents/code-map/models__compliance.md | 31 | 18 KB |
+| .agents/code-map/models__compliance.md | 32 | 19 KB |
 | .agents/code-map/models__notifications.md | 2 | 1 KB |
 | .agents/code-map/models__shared.md | 3 | 2 KB |
 | .agents/code-map/postgresql_db.md | 2 | 2 KB |
-| .agents/code-map/postgresql_db__schemas.md | 29 | 7 KB |
+| .agents/code-map/postgresql_db__schemas.md | 30 | 7 KB |
 | .agents/code-map/scripts.md | 18 | 14 KB |
 | .agents/code-map/services__ai__core.md | 16 | 12 KB |
 | .agents/code-map/services__ai__observability.md | 7 | 5 KB |
@@ -210,6 +210,14 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__submission_service.md | 1 | 9 KB |
 | .agents/code-map/services__compliance__submissions__submission_snapshot.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__submission_source_state.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_edit_session.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_access.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_alternatives.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_diff.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_discussion.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_legacy_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__video_footage_service.md | 1 | 1 KB |
 | .agents/code-map/services__microsoft_graph.md | 2 | 1 KB |
 | .agents/code-map/services__notifications.md | 11 | 9 KB |
@@ -221,7 +229,7 @@ to find the right file.
 | .agents/code-map/tools__ai.md | 3 | 1 KB |
 | .agents/code-map/tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/tools__compliance__analytics.md | 4 | 5 KB |
-| .agents/code-map/tools__compliance__submissions.md | 16 | 25 KB |
+| .agents/code-map/tools__compliance__submissions.md | 17 | 25 KB |
 | .agents/code-map/tools__microsoft_graph.md | 1 | 1 KB |
 | .agents/code-map/tools__notifications.md | 3 | 2 KB |
 | .agents/code-map/tools__shared__auth.md | 3 | 5 KB |

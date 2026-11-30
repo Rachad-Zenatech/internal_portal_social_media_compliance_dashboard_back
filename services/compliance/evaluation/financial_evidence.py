@@ -62,6 +62,19 @@ def passages(text):
     return found
 
 
+def complete_inventory(text, inventory):
+    """Include every financial assertion before routing sources; never deduplicate by amount alone."""
+    from .source_claim_inventory import ClaimBatch
+    merged = list(inventory)
+    seen = {identity(item["claim"], item["where"]) for item in merged}
+    for item in passages(text):
+        key = identity(item["claim"], item["where"])
+        if key not in seen:
+            merged.append(item)
+            seen.add(key)
+    return ClaimBatch(merged, complete=getattr(inventory, "complete", True))
+
+
 def expand(violations, checks, text):
     """Split the built-in money flag by grounded assertion and retain uncovered financial occurrences.
 

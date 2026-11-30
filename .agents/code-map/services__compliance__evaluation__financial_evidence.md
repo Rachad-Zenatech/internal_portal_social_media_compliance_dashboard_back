@@ -4,9 +4,10 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/evaluation/financial_evidence.py (113 lines) - Link deterministic financial flags to the source-verified assertions, not display fragments.
+## services/compliance/evaluation/financial_evidence.py (126 lines) - Link deterministic financial flags to the source-verified assertions, not display fragments.
 - `_sentences` (def) L14
 - `_excerpt_spans` (def) L24
 - `_supported_spans` (def) L38
 - `passages` (def) L43 - Ground complete money assertions, retaining full OCR context for source comparison.
-- `expand` (def) L65 - Split the built-in money flag by grounded assertion and retain uncovered financial occurrences.
+- `complete_inventory` (def) L65 - Include every financial assertion before routing sources; never deduplicate by amount alone.
+- `expand` (def) L78 - Split the built-in money flag by grounded assertion and retain uncovered financial occurrences.

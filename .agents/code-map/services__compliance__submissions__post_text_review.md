@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/post_text_review.py (161 lines) - Direct reviewer text edits, serialized with decisions and attributed in the existing event log.
+## services/compliance/submissions/post_text_review.py (158 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
 - `require_text_post` (def) L11
 - `may_edit` (def) L16
 - `edits_for` (def) L21
@@ -13,10 +13,10 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `require_same_assignment` (def) L55
 - `get_review` (def) L62
 - `save_review` (def) L74
-- `write_edit` (def) L95
-- `lock_decision` (def) L113 - Do not let approval based on an earlier text/check race with an edit.
-- `require_no_files` (def) L126
-- `lock_upload` (def) L131
-- `require_empty_attachments` (def) L136
-- `check_row` (def) L143 - Reviewers may recheck their text edits through the existing compliance endpoint.
-- `store_check` (def) L152
+- `write_edit` (def) L89
+- `lock_decision` (def) L107 - Do not let approval based on an earlier text/check race with an edit.
+- `require_no_files` (def) L123
+- `lock_upload` (def) L128
+- `require_empty_attachments` (def) L133
+- `check_row` (def) L140 - Reviewers may recheck their text edits through the existing compliance endpoint.
+- `store_check` (def) L149

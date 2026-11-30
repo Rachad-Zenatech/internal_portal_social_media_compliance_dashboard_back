@@ -1,4 +1,4 @@
-"""Persist review-time caption edits atomically with an attributed before/after event."""
+"""Read legacy caption revisions; old clients now save pending suggestions rather than direct edits."""
 import json
 from services.compliance.submissions.review_caption_format import saved_html
 from uuid import UUID
@@ -44,36 +44,18 @@ async def get_caption_review(submission_id: UUID, user_id: UUID) -> CaptionRevie
 
 
 async def save_caption(submission_id: UUID, user_id: UUID, data: CaptionEditRequest) -> CaptionReview:
-    subs = _submissions()
-    await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
-    if not await subs._can_suggest(user_id):
-        raise HTTPException(status_code=403, detail='Only reviewers can edit captions during review')
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.transaction():
-            await conn.execute("SET LOCAL lock_timeout = '8s'")
-            # Lock before comparing the editor's base, preventing concurrent saves from losing an edit.
-            row = await conn.fetchrow(
-                'SELECT * FROM content_submissions WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', submission_id,
-            )
-            if not row:
-                raise HTTPException(status_code=404, detail='Submission not found')
-            if row['status'] != 'IN_REVIEW':
-                raise HTTPException(status_code=409, detail='Captions can only be edited while the post is in review')
-            from services.compliance.submissions.review_handoff import may_edit_text
-            if not await may_edit_text(row, user_id, conn):
-                raise HTTPException(403, 'Text suggestions are closed or you do not have reviewer access')
-            captions = subs._platform_captions(row)
-            if data.platform is not None and data.platform not in (row.get('platforms') or []):
-                raise HTTPException(status_code=422, detail='That platform is not selected for this post')
-            before = (captions.get(data.platform) if data.platform else None) or row.get('caption_text') or ''
-            if before != data.base_caption:
-                raise HTTPException(status_code=409, detail='The caption changed since you opened it. Cancel and reopen the editor to load the latest text; copy your edits first.')
-            if not data.platform and 'base_caption_html' in data.model_fields_set and data.base_caption_html != row.get('caption_html'):
-                raise HTTPException(409, 'The caption formatting changed. Copy your edits, then reopen the editor.')
-            html = saved_html(data.caption_text, data.caption_html, before, row.get('caption_html'))
-            if before != data.caption_text or (not data.platform and html != row.get('caption_html')):
-                await _persist_edit(conn, row, user_id, data, captions, before)
+    # Older clients must also propose edits rather than silently replacing creator text.
+    from .text_suggestion_service import get_state, save_suggestions
+    from models.compliance.text_suggestion_model import TextSuggestionSave
+    state = await get_state(submission_id, user_id, data.platform)
+    if state.text != data.base_caption:
+        raise HTTPException(409, "The text changed. Copy your draft, then reopen Edit text.")
+    if not data.platform and 'base_caption_html' in data.model_fields_set:
+        original = await _submissions()._get_owned_row(submission_id, user_id, manager_can_read=True)
+        if data.base_caption_html != original.get('caption_html'):
+            raise HTTPException(409, "The formatting changed. Reopen Edit text.")
+    await save_suggestions(submission_id, user_id, TextSuggestionSave(
+        revision=state.revision, text=data.caption_text, html=data.caption_html, platform=data.platform))
     return await get_caption_review(submission_id, user_id)
 
 
@@ -109,9 +91,13 @@ async def _persist_edit(conn, row, user_id, data, captions, before):
 async def decision_status(conn, row):
     """Do not approve a caption changed after the review's check/decision preflight."""
     current = await conn.fetchrow(
-        'SELECT status, content_edited_at FROM content_submissions WHERE id = $1 FOR UPDATE', row['id'],
+        'SELECT status, content_edited_at, review_text_suggestions, review_text_edit_session FROM content_submissions WHERE id = $1 FOR UPDATE', row['id'],
     )
-    if current and current.get('content_edited_at') != row.get('content_edited_at'):
+    from .text_suggestion_service import suggestions_changed
+    from .text_edit_session import require_finished
+    if current:
+        require_finished(current)
+    if current and (current.get('content_edited_at') != row.get('content_edited_at') or suggestions_changed(row, current)):
         raise HTTPException(status_code=409, detail='The post changed while approval was being prepared. Refresh and review the latest caption.')
     return current['status'] if current else None
 
@@ -123,7 +109,7 @@ def feedback_is_current_sql(alias, timestamp='decided_at'):
         raise ValueError('Unsupported feedback alias')
     return f"""NOT EXISTS (
         SELECT 1 FROM content_submission_events ce
-        WHERE ce.submission_id = {alias}.submission_id AND ce.event_type = 'CAPTION_EDITED'
+        WHERE ce.submission_id = {alias}.submission_id AND ce.event_type IN ('CAPTION_EDITED', 'TEXT_SUGGESTION_APPLIED')
           AND ce.data->>'version' = CAST({alias}.version_number AS TEXT)
           AND ce.created_at > {alias}.{timestamp}
     )"""

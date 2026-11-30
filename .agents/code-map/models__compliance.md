@@ -303,5 +303,13 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - `SubmissionSteps` (class) L8 - How far a post has got through the five steps a creator works through (see post_steps_service).
 
+## models/compliance/text_suggestion_model.py (51 lines) - Per-change reviewer suggestions; creators decide each change independently.
+- `SuggestionGroup` (class) L7
+- `TextSuggestionSave` (class) L14
+- `TextEditSessionRequest` (class) L23
+- `TextSuggestionReply` (class) L29
+- `TextSuggestionDecision` (class) L34
+- `TextSuggestionState` (class) L39
+
 ## models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - `VideoFootageFields` (class) L5
