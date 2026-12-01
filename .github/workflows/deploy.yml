@@ -300,7 +300,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" "
             set -e
             mkdir -p ~/internal_portal_social_media_compliance_dashboard_back
             sudo chown -R \"$EC2_USER:$EC2_USER\" ~/internal_portal_social_media_compliance_dashboard_back 2>/dev/null || true
@@ -320,9 +320,9 @@ jobs:
             echo \"Deploying commit: \$(git rev-parse --short HEAD)\"
           "
 
-          scp -o StrictHostKeyChecking=no -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_social_media_compliance_dashboard_back/.env.production
+          scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem .env.production "$EC2_USER@$EC2_HOST":~/internal_portal_social_media_compliance_dashboard_back/.env.production
 
-          ssh -o StrictHostKeyChecking=no -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ec2-key.pem "$EC2_USER@$EC2_HOST" '
             set -e
             cd ~/internal_portal_social_media_compliance_dashboard_back
             chmod 600 .env.production

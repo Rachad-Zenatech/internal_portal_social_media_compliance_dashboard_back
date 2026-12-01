@@ -4,15 +4,16 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/evaluation/shared_script_service.py (193 lines) - Shared documents for script pages.
+## services/compliance/evaluation/shared_script_service.py (210 lines) - Shared documents for script pages.
 - `SharedScriptError` (class) L37
     - `__init__` (def) L38
 - `enabled` (def) L43
 - `base_url` (def) L47
 - `_service_token` (def) L56 - A 5-minute token naming this service, signed with SCRIPT_SERVICE_SECRET (SESSION_SECRET when that isn't set).
-- `call` (def) L66 - One call to the Share Document server's script API as this service.
-- `_clean` (def) L87
-- `text_to_beats` (def) L91 - (details, beats) from a script's text as it is read from an uploaded file: "| a | b |" table rows (Time, Visual
-- `_page` (def) L127
-- `delete_shared_documents` (def) L134 - Delete the shared documents of these pages (or of every page of a set) in one call, as each page's creator, after the
-- `ensure_shared_document` (def) L156 - The id of the page's shared document, made now when it has none.
+- `_client` (def) L69 - Reuse one keep-alive HTTP client so app-to-app calls skip repeated TCP/TLS handshakes.
+- `call` (def) L80 - One call to the Share Document server's script API as this service.
+- `_clean` (def) L104
+- `text_to_beats` (def) L108 - (details, beats) from a script's text as it is read from an uploaded file: "| a | b |" table rows (Time, Visual
+- `_page` (def) L144
+- `delete_shared_documents` (def) L151 - Delete the shared documents of these pages (or of every page of a set) in one call, as each page's creator, after the
+- `ensure_shared_document` (def) L173 - The id of the page's shared document, made now when it has none.

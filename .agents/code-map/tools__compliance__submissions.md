@@ -83,39 +83,50 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `script_users` (def) L44 [GET /script-users] - The people `email` could send a script to (reviewers, suggesting reviewers, super admins), in the shape of the
 - `_profiles` (def) L59
 
-## tools/compliance/submissions/script_doc_router.py (253 lines) - Script Document Router Scripts written from a template and reviewed live by several reviewers: the hub's list, the document, the review f...
-- `list_templates` (def) L37 [GET /templates] - The script templates a creator can start from.
-- `get_default_template` (def) L43 [GET /default-template] - The active default script template (built-in or uploaded custom template).
-- `upload_default_template` (def) L49 [POST /default-template] - Upload a script template (.docx, .pdf, .txt) to replace the default script template.
-- `reset_default_template` (def) L55 [DELETE /default-template] - Reset the default script template back to the built-in 4-column Reels layout.
-- `attach_script` (def) L61 [POST /upload] - Attach a script: a new document made from an uploaded file, with a page for each script in it.
-- `delete_set` (def) L67 [DELETE /sets/{set_id}] - Delete a document and its scripts, only while every one is still a draft.
-- `list_sets` (def) L74 [GET /sets] - The creator's documents (each with its scripts as pages).
-- `list_docs` (def) L80 [GET ] - mine: scripts the user wrote; review: scripts sent to them; all: every script (Content Managers).
-- `create_doc` (def) L86 [POST ]
-- `adopt_submission` (def) L91 [POST /from-submission/{submission_id}]
-- `get_shared_editor` (def) L97 [GET /{doc_id}/shared-editor] - Where the Share Document server's editor for this script is, and a 15-minute sign-in for it (for the iframe).
-- `get_doc` (def) L104 [GET /{doc_id}]
-- `save_sources` (def) L109 [PUT /{doc_id}/sources]
-- `export_script` (def) L114 [GET /{doc_id}/export]
-- `update_doc` (def) L119 [PATCH /{doc_id}]
-- `delete_doc` (def) L124 [DELETE /{doc_id}]
-- `save_snapshot` (def) L130 [PUT /{doc_id}/snapshot] - An editor saves the script as it reads now.
-- `reviewer_options` (def) L137 [GET /{doc_id}/reviewers] - The people the creator can send this script to.
-- `submit` (def) L143 [POST /{doc_id}/submit] - Send the script for review.
-- `check_in` (def) L149 [POST /{doc_id}/check-in] - A reviewer says they are finished (approve, request changes, or done for a suggesting reviewer).
-- `withdraw_check_in` (def) L155 [DELETE /{doc_id}/check-in]
-- `finalize` (def) L160 [POST /{doc_id}/finalize] - Every reviewer has checked in: pass to the Content Manager (level 2) or approve back to the creator.
-- `decide` (def) L166 [POST /{doc_id}/decision] - The Content Manager's final decision.
-- `add_page` (def) L172 [POST /{doc_id}/pages] - A new page (script) in the same document, with its own table.
-- `upload_pages` (def) L178 [POST /{doc_id}/pages/upload] - Upload a file: it is split into scripts and each becomes a page of the document.
-- `submit_pages` (def) L184 [POST /{doc_id}/pages/submit] - Send the document's scripts for review together, each on its own.
-- `create_posts` (def) L190 [POST /{doc_id}/posts] - Make the posts for an approved script document that could not be made when it was approved.
-- `history` (def) L196 [GET /{doc_id}/history]
-- `check` (def) L201 [POST /{doc_id}/check] - The rulebook check of the script as it reads now (or of `text`).
-- `_valid_user` (def) L207
-- `_ws_user` (def) L220 - Who the connection is: the sign-in cookie, or a first message {"type": "auth", "token": ...}.
-- `live` (def) L240 [WEBSOCKET /{doc_id}/live] - The live connection for one script: its text and notes, or (`notes_only`, for a script edited in the Share Document
+## tools/compliance/submissions/script_doc_annotations_router.py (69 lines) - Script document highlights & comments routes (proxied to Share Document as single source of truth).
+- `ScriptAnnotationCreate` (class) L16
+- `ScriptAnnotationUpdate` (class) L25
+- `ScriptAnnotationReplyCreate` (class) L31
+- `list_script_annotations` (def) L35 [GET /{doc_id}/annotations]
+- `create_script_annotation` (def) L40 [POST /{doc_id}/annotations]
+- `update_script_annotation` (def) L45 [PATCH /{doc_id}/annotations/{annotation_id}]
+- `delete_script_annotation` (def) L52 [DELETE /{doc_id}/annotations/{annotation_id}]
+- `create_script_annotation_reply` (def) L57 [POST /{doc_id}/annotations/{annotation_id}/replies]
+- `delete_script_annotation_reply` (def) L64 [DELETE /{doc_id}/annotations/{annotation_id}/replies/{reply_id}]
+
+## tools/compliance/submissions/script_doc_router.py (255 lines) - Script Document Router Scripts written from a template and reviewed live by several reviewers: the hub's list, the document, the review f...
+- `list_templates` (def) L39 [GET /templates] - The script templates a creator can start from.
+- `get_default_template` (def) L45 [GET /default-template] - The active default script template (built-in or uploaded custom template).
+- `upload_default_template` (def) L51 [POST /default-template] - Upload a script template (.docx, .pdf, .txt) to replace the default script template.
+- `reset_default_template` (def) L57 [DELETE /default-template] - Reset the default script template back to the built-in 4-column Reels layout.
+- `attach_script` (def) L63 [POST /upload] - Attach a script: a new document made from an uploaded file, with a page for each script in it.
+- `delete_set` (def) L69 [DELETE /sets/{set_id}] - Delete a document and its scripts, only while every one is still a draft.
+- `list_sets` (def) L76 [GET /sets] - The creator's documents (each with its scripts as pages).
+- `list_docs` (def) L82 [GET ] - mine: scripts the user wrote; review: scripts sent to them; all: every script (Content Managers).
+- `create_doc` (def) L88 [POST ]
+- `adopt_submission` (def) L93 [POST /from-submission/{submission_id}]
+- `get_shared_editor` (def) L99 [GET /{doc_id}/shared-editor] - Where the Share Document server's editor for this script is, and a 15-minute sign-in for it (for the iframe).
+- `get_doc` (def) L106 [GET /{doc_id}]
+- `save_sources` (def) L111 [PUT /{doc_id}/sources]
+- `export_script` (def) L116 [GET /{doc_id}/export]
+- `update_doc` (def) L121 [PATCH /{doc_id}]
+- `delete_doc` (def) L126 [DELETE /{doc_id}]
+- `save_snapshot` (def) L132 [PUT /{doc_id}/snapshot] - An editor saves the script as it reads now.
+- `reviewer_options` (def) L139 [GET /{doc_id}/reviewers] - The people the creator can send this script to.
+- `submit` (def) L145 [POST /{doc_id}/submit] - Send the script for review.
+- `check_in` (def) L151 [POST /{doc_id}/check-in] - A reviewer says they are finished (approve, request changes, or done for a suggesting reviewer).
+- `withdraw_check_in` (def) L157 [DELETE /{doc_id}/check-in]
+- `finalize` (def) L162 [POST /{doc_id}/finalize] - Every reviewer has checked in: pass to the Content Manager (level 2) or approve back to the creator.
+- `decide` (def) L168 [POST /{doc_id}/decision] - The Content Manager's final decision.
+- `add_page` (def) L174 [POST /{doc_id}/pages] - A new page (script) in the same document, with its own table.
+- `upload_pages` (def) L180 [POST /{doc_id}/pages/upload] - Upload a file: it is split into scripts and each becomes a page of the document.
+- `submit_pages` (def) L186 [POST /{doc_id}/pages/submit] - Send the document's scripts for review together, each on its own.
+- `create_posts` (def) L192 [POST /{doc_id}/posts] - Make the posts for an approved script document that could not be made when it was approved.
+- `history` (def) L198 [GET /{doc_id}/history]
+- `check` (def) L203 [POST /{doc_id}/check] - The rulebook check of the script as it reads now (or of `text`).
+- `_valid_user` (def) L209
+- `_ws_user` (def) L222 - Who the connection is: the sign-in cookie, or a first message {"type": "auth", "token": ...}.
+- `live` (def) L242 [WEBSOCKET /{doc_id}/live] - The live connection for one script: its text and notes, or (`notes_only`, for a script edited in the Share Document
 
 ## tools/compliance/submissions/script_review_router.py (149 lines) - Script Review Router The script stage of video posts: send the script, review and edit it, accept the reviewer's edits.
 - `suggest_fix` (def) L36 [POST /scripts/suggest-fix] - A compliant rewrite of one flagged passage of a script, for the creator to use or not.

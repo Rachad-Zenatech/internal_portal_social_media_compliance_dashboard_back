@@ -216,9 +216,10 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/evaluation/script_submission_documents.py (140 lines) - Create Post uploads entering the existing native/shared script-document review.
 - services/compliance/evaluation/script_submission_sync.py (56 lines) - Mirror canonical script-document review back to its original Create Post submission.
 - services/compliance/evaluation/script_template_store.py (176 lines) - Custom default script template uploaded from the Social Media portal.
+- services/compliance/evaluation/shared_script_annotations.py (231 lines) - Shared script highlights & comments backed by Share Document (single source of truth).
 - services/compliance/evaluation/shared_script_review.py (110 lines) - A script page's review, handed to the Share Document server.
-- services/compliance/evaluation/shared_script_service.py (193 lines) - Shared documents for script pages.
-- services/compliance/evaluation/shared_script_sync.py (165 lines) - Keeping this portal in step with the Share Document server's script reviews.
+- services/compliance/evaluation/shared_script_service.py (210 lines) - Shared documents for script pages.
+- services/compliance/evaluation/shared_script_sync.py (183 lines) - Keeping this portal in step with the Share Document server's script reviews.
 - services/compliance/evaluation/source_assertions.py (54 lines) - Keep grounded, atomic claim excerpts and stable identities without dropping qualifications.
 - services/compliance/evaluation/source_browser_fetch.py (123 lines) - Second try at reading a source page: a headless browser with stealth, for pages the plain fetch can't read because they are built by Java...
 - services/compliance/evaluation/source_check_service.py (416 lines) - Source check: does the source a post cites say what the post says? A post that states a fact, figure or date should cite where it comes f...
@@ -419,7 +420,8 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - tools/compliance/submissions/review_queue_router.py (39 lines) - Review Queue endpoints, protected from duplicate browser requests.
 - tools/compliance/submissions/script_batch_router.py (87 lines) - Script Batch Router Several scripts uploaded in one document, reviewed together, each becoming a post once approved.
 - tools/compliance/submissions/script_directory_router.py (63 lines) - Script directory for the Share Document portal (app-to-app).
-- tools/compliance/submissions/script_doc_router.py (253 lines) - Script Document Router Scripts written from a template and reviewed live by several reviewers: the hub's list, the document, the review f...
+- tools/compliance/submissions/script_doc_annotations_router.py (69 lines) - Script document highlights & comments routes (proxied to Share Document as single source of truth).
+- tools/compliance/submissions/script_doc_router.py (255 lines) - Script Document Router Scripts written from a template and reviewed live by several reviewers: the hub's list, the document, the review f...
 - tools/compliance/submissions/script_review_router.py (149 lines) - Script Review Router The script stage of video posts: send the script, review and edit it, accept the reviewer's edits.
 - tools/compliance/submissions/source_link_router.py (75 lines) - Router for quick AI checking of submission source links.
 - tools/compliance/submissions/source_trust_router.py (27 lines) - Router for people's calls on a post's sources (does a claim match the page? is the page a good source?) and the standing each source's si...
