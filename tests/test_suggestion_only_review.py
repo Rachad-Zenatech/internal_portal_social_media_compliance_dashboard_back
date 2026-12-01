@@ -48,11 +48,16 @@ class SuggestionOnlyReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error.exception.status_code, 403)
 
     async def test_suggesters_can_be_selected_without_an_approver(self):
+        from models.compliance.review_routing_model import BrandReviewRouting, ManagerReviewGroup
+        from models.compliance.submission_model import ReviewerOption
+        from services.compliance.submissions import brand_review_routing
+
         row = {**self.row, "reviewer_ids": [self.reviewer], "brand_code": "BRAND"}
-        with patch.object(subs, "_creator_exclusion", AsyncMock(return_value=self.creator)), \
-                patch.object(subs, "_reviewer_ids", AsyncMock(return_value=[])), \
-                patch.object(subs, "_suggester_ids", AsyncMock(return_value=[self.reviewer])):
-            self.assertEqual(await subs._submit_reviewer_ids(row, False), [self.reviewer])
+        manager = ReviewerOption(id=uuid4(), name="Manager", email="manager@example.test")
+        suggester = ReviewerOption(id=self.reviewer, name="Suggester", email="reviewer@example.test", kind="SUGGESTER")
+        options = BrandReviewRouting(groups=[ManagerReviewGroup(manager=manager, reviewers=[suggester])])
+        with patch.object(brand_review_routing, "options", AsyncMock(return_value=options)):
+            self.assertEqual(await subs._submit_reviewer_ids(row, False), [manager.id, self.reviewer])
 
     async def test_deadline_handoff_requires_neither_decision_nor_comments(self):
         conn = SimpleNamespace(execute=AsyncMock(), fetchrow=AsyncMock(return_value=None))

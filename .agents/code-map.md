@@ -13,7 +13,7 @@ to find the right file.
 | .agents/code-map/mcp_tools.md | 3 | 1 KB |
 | .agents/code-map/mcp_tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/mcp_tools__shared.md | 1 | 1 KB |
-| .agents/code-map/models__compliance.md | 31 | 19 KB |
+| .agents/code-map/models__compliance.md | 32 | 19 KB |
 | .agents/code-map/models__notifications.md | 2 | 1 KB |
 | .agents/code-map/models__shared.md | 3 | 2 KB |
 | .agents/code-map/postgresql_db.md | 2 | 2 KB |
@@ -163,6 +163,7 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__analysis_progress_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__approval_path_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__approved_revision.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__brand_review_routing.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__caption_review_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__check_snapshot_feedback.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__check_snapshot_service.md | 1 | 1 KB |

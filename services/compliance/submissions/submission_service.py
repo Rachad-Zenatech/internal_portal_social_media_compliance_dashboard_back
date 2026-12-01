@@ -697,7 +697,9 @@ async def update_submission(submission_id: UUID, data: SubmissionUpdate, user_id
     if payload.get("reviewer_ids") is not None:
         kept, picked = delegation_service.split_picked_reviewers(row, payload["reviewer_ids"])
         out, on = await _creator_exclusion(row["created_by"]), fields.get("brand_codes", brands_of(row))
-        allowed = set(await _reviewer_ids(exclude=out, brand_codes=on)) | set(await _suggester_ids(exclude=out, brand_codes=on))
+        from .brand_review_routing import manager_rows
+        managers = {person["id"] for person in await manager_rows(on)}
+        allowed = set(await _reviewer_ids(exclude=out, brand_codes=on)) | set(await _suggester_ids(exclude=out, brand_codes=on)) | managers
         if any(r not in allowed for r in picked):
             raise HTTPException(status_code=422, detail="Some of those people can't review content on this brand")
         fields["reviewer_ids"] = kept + picked
@@ -1293,7 +1295,9 @@ async def _missing_for_submit(row: Dict[str, Any]) -> List[str]:
     if not row.get("approval_needed_by") and not (row["status"] == "CHANGES_REQUESTED" and row.get("publish_after_changes")):
         missing.append("approval_needed_by")
     if not row.get("reviewer_ids") and not (row["status"] == "CHANGES_REQUESTED" and row.get("publish_after_changes")):
-        missing.append("reviewer_ids")
+        from .brand_review_routing import manager_rows
+        if not await manager_rows(brands_of(row)):
+            missing.append("reviewer_ids")
     has_main = await fetch_one(
         "SELECT 1 AS ok FROM content_submission_files WHERE submission_id = $1 AND kind = 'MAIN' AND deleted_at IS NULL LIMIT 1",
         row["id"],
@@ -1404,20 +1408,11 @@ def _validate_submit_dates(row, publish_after_changes, missing):
 
 
 async def _submit_reviewer_ids(row, publish_after_changes):
-    # Sent to the reviewers picked (required, see _missing_for_submit) who can still review it, and its final
-    # approvers, who must see it to approve it.
-    reviewer_ids = list(row.get("reviewer_ids") or [])
-    if reviewer_ids and not publish_after_changes:
-        creator_out = await _creator_exclusion(row["created_by"])
-        eligible = set(await _reviewer_ids(exclude=creator_out, brand_codes=brands_of(row)))
-        suggesters = set(await _suggester_ids(exclude=creator_out, brand_codes=brands_of(row)))
-        reviewer_ids = [r for r in reviewer_ids if r in eligible or r in suggesters]
-        if not reviewer_ids:
-            raise HTTPException(status_code=422, detail={
-                "message": "None of the selected reviewers can provide suggestions any more. Pick an active reviewer.",
-                "missing": ["reviewer_ids"],
-            })
-    return reviewer_ids
+    if publish_after_changes:
+        return list(row.get("reviewer_ids") or [])
+    from .brand_review_routing import options, recipient_ids
+    routing = await options(row["created_by"], brands_of(row))
+    return recipient_ids(routing, row.get("reviewer_ids") or [])
 
 
 async def submit_for_review(submission_id: UUID, user_id: UUID, confirm_repost: bool = False) -> Tuple[Submission, ReviewJob]:
@@ -1982,20 +1977,10 @@ async def _notify_reviewers(row: Dict[str, Any], version: int, score_line: str, 
     again = " (resubmitted)" if version > 1 else ""
     who = author["full_name"] if author else "Someone"
     reviewers = await _review_recipients(row, exclude=submitter)
-    approver_ids, _ = _approvers(await approval_path_service.load_rules(), row, _accounts(row))
-    approvers = [a for a in approver_ids if a != submitter]
     await _notify(
-        approvers,
-        f"{row['reference_code']} needs your approval{again}",
-        f"{who} sent \"{row['title']}\" (version {version}) for review, and you give final approval for it. "
-        f"{score_line}",
-        f"/submissions/{row['id']}",
-        row["id"],
-    )
-    await _notify(
-        [r for r in reviewers if r not in approvers],
-        f"{row['reference_code']} is ready for review{again}",
-        f"{who} sent \"{row['title']}\" (version {version}) for review. {score_line}",
+        reviewers,
+        f"{row['reference_code']} is ready for feedback{again}",
+        f"{who} sent \"{row['title']}\" (version {version}) for suggestions. {score_line}",
         f"/submissions/{row['id']}",
         row["id"],
     )
