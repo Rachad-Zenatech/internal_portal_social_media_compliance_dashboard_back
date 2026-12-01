@@ -106,7 +106,7 @@ async def environment():
     from services.compliance import submissions as package
     creator, reviewer = uuid4(), uuid4()
     row = dict(id=uuid4(), current_version=1, created_by=creator, reviewer_ids=[reviewer], brand_code='ZENATECH',
-               status='IN_REVIEW', caption_text='Old phrase. Second phrase.', caption_html='<p>Old phrase.</p><p>Second phrase.</p>',
+               status='IN_REVIEW', approval_needed_by=datetime.now(timezone.utc)+timedelta(hours=1), caption_text='Old phrase. Second phrase.', caption_html='<p>Old phrase.</p><p>Second phrase.</p>',
                platforms=['FACEBOOK'], platform_captions={}, review_text_suggestions=[], latest_check={'score': 100},
                review_text_edit_session=lease(reviewer))
     conn = Connection(row)
