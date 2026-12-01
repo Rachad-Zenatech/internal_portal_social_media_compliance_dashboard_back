@@ -117,10 +117,14 @@ def test_replies_from_multiple_reviewers_preserve_each_other_and_do_not_invalida
             state = await service.save_suggestions(row['id'], alice, data)
             assert len(state.suggestions) == 2 and len(state.suggestions[0]['replies']) == 2
             assert state.editing is None
-            with pytest.raises(HTTPException) as error:
-                await discussion.add_reply(row['id'], item_id, creator, TextSuggestionReply(client_id=uuid4(), text='Too early'))
-            assert error.value.status_code == 403
+            # Creators participate during live feedback; their replies must preserve the editor revision too.
+            creator_reply = TextSuggestionReply(client_id=uuid4(), text='Thanks, checking this.')
+            state = await discussion.add_reply(row['id'], item_id, creator, creator_reply)
+            assert len(state.suggestions[0]['replies']) == 3 and state.revision == revision
+            assert state.suggestions[0]['replies'][-1]['author_id'] == str(creator)
+            await discussion.add_reply(row['id'], item_id, creator, creator_reply)
+            assert len(row['review_text_suggestions'][0]['replies']) == 3
             row['status'] = 'CHANGES_REQUESTED'
             state = await discussion.add_reply(row['id'], item_id, creator, TextSuggestionReply(client_id=uuid4(), text='Thanks, checked.'))
-            assert len(state.suggestions[0]['replies']) == 3
+            assert len(state.suggestions[0]['replies']) == 4
     asyncio.run(run())
