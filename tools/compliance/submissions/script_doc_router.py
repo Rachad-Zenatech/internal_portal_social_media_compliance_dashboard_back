@@ -25,12 +25,14 @@ from services.compliance.evaluation import script_doc_service as svc
 from services.compliance.evaluation import script_template_store as tpl_store
 from services.compliance.evaluation import shared_script_review as sharedrev
 from tools.compliance.submissions.script_directory_router import router as directory_router
+from tools.compliance.submissions.script_doc_annotations_router import router as annotations_router
 from services.shared.auth.auth_service import AUTH_COOKIE_NAME, get_current_user_id_dependency, verify_token
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/script-docs", tags=["Script Documents"])
 router.include_router(directory_router)  # /script-docs/service/script-users, for the Share Document portal (declared first so no /{doc_id} route takes it)
+router.include_router(annotations_router)  # /{doc_id}/annotations proxied to Share Document
 CurrentUser = Annotated[UUID, Depends(get_current_user_id_dependency)]
 
 

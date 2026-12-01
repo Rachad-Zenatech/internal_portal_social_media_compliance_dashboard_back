@@ -113,6 +113,7 @@ to find the right file.
 | .agents/code-map/services__compliance__evaluation__script_submission_documents.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__evaluation__script_submission_sync.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__evaluation__script_template_store.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__evaluation__shared_script_annotations.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__evaluation__shared_script_review.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__evaluation__shared_script_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__evaluation__shared_script_sync.md | 1 | 1 KB |
@@ -230,7 +231,7 @@ to find the right file.
 | .agents/code-map/tools__ai.md | 3 | 1 KB |
 | .agents/code-map/tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/tools__compliance__analytics.md | 4 | 5 KB |
-| .agents/code-map/tools__compliance__submissions.md | 17 | 26 KB |
+| .agents/code-map/tools__compliance__submissions.md | 18 | 26 KB |
 | .agents/code-map/tools__microsoft_graph.md | 1 | 1 KB |
 | .agents/code-map/tools__notifications.md | 3 | 2 KB |
 | .agents/code-map/tools__shared__auth.md | 4 | 5 KB |

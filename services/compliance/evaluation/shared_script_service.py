@@ -63,13 +63,30 @@ def _service_token(scopes: List[str]) -> str:
     return jwt.encode(claims, os.getenv("SCRIPT_SERVICE_SECRET") or JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
+_http_client: Optional[httpx.AsyncClient] = None
+
+
+def _client() -> httpx.AsyncClient:
+    """Reuse one keep-alive HTTP client so app-to-app calls skip repeated TCP/TLS handshakes."""
+    global _http_client
+    if _http_client is None or _http_client.is_closed:
+        _http_client = httpx.AsyncClient(
+            timeout=TIMEOUT_SEC,
+            limits=httpx.Limits(max_keepalive_connections=16, max_connections=32),
+        )
+    return _http_client
+
+
 async def call(method: str, path: str, scopes: List[str], **kwargs: Any) -> Dict[str, Any]:
     """One call to the Share Document server's script API as this service."""
     token = _service_token(scopes)
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT_SEC) as client:
-            r = await client.request(method, f"{base_url()}/api/sec-filings/service/script-documents{path}",
-                                     headers={"Authorization": f"Bearer {token}"}, **kwargs)
+        r = await _client().request(
+            method,
+            f"{base_url()}/api/sec-filings/service/script-documents{path}",
+            headers={"Authorization": f"Bearer {token}"},
+            **kwargs,
+        )
     except httpx.HTTPError as e:
         raise SharedScriptError(f"The Share Document server couldn't be reached: {e}") from e
     if r.status_code >= 400:
