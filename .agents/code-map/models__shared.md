@@ -4,6 +4,14 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
+## models/shared/manager_team_model.py (44 lines) - Explicit reviewer teams; creators retain independent brand access.
+- `TeamBrand` (class) L8
+- `TeamPerson` (class) L13
+- `TeamReviewer` (class) L20
+- `ManagerTeams` (class) L24
+- `MoveReviewer` (class) L31
+- `UserBrandAccess` (class) L37
+
 ## models/shared/oauth_connection_model.py (127 lines) - Pydantic models for Organization, Company, and OAuth connections.
 - `OrganizationBase` (class) L30
 - `OrganizationCreate` (class) L36

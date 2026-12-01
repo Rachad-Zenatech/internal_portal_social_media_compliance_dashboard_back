@@ -514,6 +514,7 @@ async def set_user_roles(user_id: UUID, role_ids: list[UUID], actor_id: UUID = N
     pool = get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
+            await conn.fetchval("SELECT id FROM users WHERE id = $1 FOR UPDATE", user_id)
             await _guard_account_change(conn, actor_id, [user_id], what="roles", self_allowed=False)
             if role_ids and not await _actor_is_super_admin(conn, actor_id) and await conn.fetchval(
                 "SELECT 1 FROM roles WHERE id = ANY($1::uuid[]) AND code = 'SUPER_ADMIN' LIMIT 1", role_ids
@@ -536,18 +537,11 @@ async def set_user_roles(user_id: UUID, role_ids: list[UUID], actor_id: UUID = N
 
 # --- USER BRANDS ---
 async def get_user_brands(user_id: UUID) -> dict:
-    """The brands a user works on, plus every active brand to choose from. No brands means all of them."""
-    assigned = await fetch_all(
-        "SELECT brand_code FROM user_brands WHERE user_id = $1 ORDER BY brand_code", user_id
-    )
-    brands = await fetch_all("SELECT code, name FROM brands WHERE is_active ORDER BY sort_order, name")
-    return {
-        "brand_codes": [r["brand_code"] for r in assigned],
-        "brands": [{"code": b["code"], "name": b["name"]} for b in brands],
-    }
+    from .manager_team_service import brand_access
+    return await brand_access(user_id)
 
 async def set_user_brands(user_id: UUID, brand_codes: list[str], actor_id: UUID = None) -> dict:
-    """Replace the brands a user works on. An empty list gives them every brand again."""
+    """Set manager or creator brands; reviewers inherit their manager brands."""
     codes = sorted(set(brand_codes))
     pool = get_pool()
     async with pool.acquire() as conn:
@@ -555,6 +549,8 @@ async def set_user_brands(user_id: UUID, brand_codes: list[str], actor_id: UUID 
             if not await conn.fetchval("SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL", user_id):
                 raise ValueError("User not found")
             await _guard_account_change(conn, actor_id, [user_id], what="brands", self_allowed=False)
+            from .manager_team_service import require_brand_edit
+            await require_brand_edit(conn, user_id, actor_id)
             known = await conn.fetch("SELECT code FROM brands WHERE is_active AND code = ANY($1::text[])", codes)
             unknown = set(codes) - {r["code"] for r in known}
             if unknown:
@@ -568,7 +564,7 @@ async def set_user_brands(user_id: UUID, brand_codes: list[str], actor_id: UUID 
                 """, user_id, codes, actor_id)
             await log_audit(conn, actor_id, "UPDATE", "user_brands", user_id,
                             {"brands": sorted(r["brand_code"] for r in old)}, {"brands": codes})
-    await emit_cache_invalidation(scope="permissions", key=f"perms:{user_id}")
+    await emit_cache_invalidation(scope="permissions")
     return await get_user_brands(user_id)
 
 # --- ROLE NAVIGATION PERMISSIONS ---

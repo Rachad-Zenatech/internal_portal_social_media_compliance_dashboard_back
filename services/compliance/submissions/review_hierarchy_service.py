@@ -1,4 +1,4 @@
-"""Review access inherited by Content Managers through the saved role hierarchy."""
+"""Review access follows explicit manager teams and their inherited brands."""
 import os
 
 
@@ -21,27 +21,12 @@ def _super_or_dev_admin_sql(user_param: str) -> str:
 
 
 def managed_reviewers_sql(user_param: str) -> str:
-    """Active users in descendant roles of this manager's active Content Manager role."""
-    return f"""ARRAY(
-        WITH RECURSIVE descendants AS (
-            SELECT child.id FROM roles child
-            JOIN roles manager ON manager.id = child.parent_role_id
-            JOIN user_roles assigned ON assigned.role_id = manager.id
-            JOIN users viewer ON viewer.id = assigned.user_id
-            WHERE assigned.user_id = {user_param} AND assigned.is_active = true
-              AND manager.code = 'MANAGER' AND manager.is_active = true AND manager.deleted_at IS NULL
-              AND viewer.is_active = true AND viewer.deleted_at IS NULL
-              AND child.is_active = true AND child.deleted_at IS NULL
-            UNION
-            SELECT child.id FROM roles child JOIN descendants parent ON child.parent_role_id = parent.id
-            WHERE child.is_active = true AND child.deleted_at IS NULL
-        )
-        SELECT DISTINCT assigned.user_id FROM user_roles assigned
-        JOIN descendants ON descendants.id = assigned.role_id
-        JOIN users person ON person.id = assigned.user_id
-        WHERE assigned.is_active = true AND person.is_active = true AND person.deleted_at IS NULL
-          AND person.id <> {user_param}
-    )"""
+    """Only reviewers explicitly assigned to this active manager belong to their team."""
+    from services.shared.auth.manager_team_policy import role_sql, reviewer_sql
+    return f"""ARRAY(SELECT person.id FROM users person JOIN users manager ON manager.id = person.review_manager_id
+        WHERE manager.id = {user_param} AND manager.is_active AND manager.deleted_at IS NULL
+          AND {role_sql('manager', 'MANAGER')} AND person.is_active AND person.deleted_at IS NULL
+          AND {reviewer_sql('person')} AND NOT {role_sql('person', 'MANAGER')})"""
 
 
 def manager_access_sql(user_param: str) -> str:
@@ -54,8 +39,8 @@ def sent_to(user_param: str = "$1") -> str:
 
 def reviewer_sees(user_param: str, scope_param: str) -> str:
     """Named reviewers, their managers, and super admins (plus dev admins outside production) retain access."""
-    base = (f"((({scope_param}::text[] IS NULL OR s.brand_codes && {scope_param}::text[]) AND {sent_to(user_param)})"
-            f" OR {user_param} = ANY(s.reviewer_ids) OR {manager_access_sql(user_param)})")
+    scoped = f"({scope_param}::text[] IS NULL OR (coalesce(s.brand_codes, '{{}}'::varchar[])::text[] || ARRAY[s.brand_code]::text[]) && {scope_param}::text[])"
+    base = f"({scoped} AND ({sent_to(user_param)} OR {manager_access_sql(user_param)}))"
     return f"({base} OR {_super_or_dev_admin_sql(user_param)})"
 
 

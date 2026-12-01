@@ -40,6 +40,23 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
     - `test_public_contract_supports_new_and_legacy_clients` (def) L47
     - `test_completed_feedback_has_no_legacy_thirty_day_cutoff` (def) L55
 
+## scripts/manager_teams_eval.py (155 lines) - Manager team policy and isolated PostgreSQL regressions using temporary tables only.
+- `PolicyTests` (class) L21
+    - `profile` (def) L22
+    - `test_creators_keep_independent_brand_access` (def) L27
+    - `test_reviewers_ignore_legacy_direct_grants_and_inherit_their_manager` (def) L31
+    - `test_empty_manager_brands_do_not_mean_all_brands` (def) L36
+- `SingleConnection` (class) L41
+    - `__init__` (def) L42
+    - `acquire` (def) L46
+- `DatabaseTests` (class) L51
+    - `asyncSetUp` (def) L52
+    - `asyncTearDown` (def) L96
+    - `test_explicit_teams_and_live_brand_inheritance` (def) L104
+    - `test_move_unassign_audit_and_stale_assignment_protection` (def) L114
+    - `test_admin_only_and_invalid_memberships_are_rejected` (def) L126
+    - `test_team_move_removes_old_named_content_access` (def) L142
+
 ## scripts/mood_ml.py (144 lines) - Offline tool for the public-mood decision model.
 - `_show` (def) L35
 - `_status` (def) L39
