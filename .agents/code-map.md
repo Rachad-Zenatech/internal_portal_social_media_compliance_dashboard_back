@@ -218,6 +218,7 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__text_suggestion_discussion.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_groups.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_legacy_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_normalization.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__video_footage_service.md | 1 | 1 KB |
 | .agents/code-map/services__microsoft_graph.md | 2 | 1 KB |

@@ -359,6 +359,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/text_suggestion_discussion.py (51 lines) - Participant reply threads, serialized independently of the text editor's revision.
 - services/compliance/submissions/text_suggestion_groups.py (71 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
 - services/compliance/submissions/text_suggestion_legacy_groups.py (42 lines) - Read old word-fragment suggestions as one phrase without discarding IDs or replies.
+- services/compliance/submissions/text_suggestion_normalization.py (40 lines) - Compare editor serialization without treating equivalent wrappers as formatting edits.
 - services/compliance/submissions/text_suggestion_service.py (188 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
 - services/compliance/submissions/video_footage_service.py (18 lines) - Save the creator's footage answer and invalidate checks only when it changes.
 - services/microsoft_graph/graph_service.py (284 lines) - Microsoft Graph API client for employee profile sync.
