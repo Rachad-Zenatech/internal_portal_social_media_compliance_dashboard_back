@@ -43,6 +43,7 @@ class TextSuggestionState(BaseModel):
     platform: str | None
     platforms: list[str]
     can_suggest: bool
+    can_edit_text: bool = False
     can_resolve: bool
     can_reply: bool = False
     editing: dict | None = None

@@ -884,6 +884,7 @@ async def _record_file(
     pool = get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
+            await creator_write_guard.lock_editable(conn, submission_id)
             await post_text_review.lock_upload(conn, submission_id)
             if replaces_file_id:
                 # A reimport replaces exactly the file it came from (one image of a carousel, say).
@@ -1061,6 +1062,7 @@ async def remove_file(submission_id: UUID, file_id: UUID, user_id: UUID) -> None
     async with pool.acquire() as conn:
         async with conn.transaction():
             # Soft delete keeps the file for earlier versions' history.
+            await creator_write_guard.lock_editable(conn, submission_id)
             name = await conn.fetchval(
                 """
                 UPDATE content_submission_files SET deleted_at = NOW()
@@ -2154,9 +2156,8 @@ async def add_comment(submission_id: UUID, user_id: UUID, data: ReviewCommentCre
         )
         if not image:
             raise HTTPException(status_code=422, detail="That image isn't part of this post")
-    # Someone else's comment is a reviewer's. The creator's own counts as a reviewer's only when they review it
-    # themselves (a super admin, while it's in review); otherwise it's a reply.
-    from_reviewer = row["created_by"] != user_id or (row["status"] == "IN_REVIEW" and await _can_review(user_id))
+    # Creators participate as creators, even when their account also has a reviewer role.
+    from_reviewer = row["created_by"] != user_id
     # A reply has to be to a comment on this same post that is still there.
     if data.reply_to_id and not await fetch_one(
         "SELECT 1 FROM content_review_comments WHERE id = $1 AND submission_id = $2 AND deleted_at IS NULL",

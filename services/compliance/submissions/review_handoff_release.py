@@ -15,7 +15,7 @@ async def release_one(conn, row, now):
     await conn.execute("""UPDATE content_submissions
         SET status = 'CHANGES_REQUESTED', publish_after_changes = true,
             due_at = NULL, due_kind = NULL, due_reminded_at = NULL,
-            due_overdue_notified_at = NULL, updated_at = NOW()
+            due_overdue_notified_at = NULL, review_text_edit_session = NULL, updated_at = NOW()
         WHERE id = $1""", row["id"])
     await conn.execute("""UPDATE content_review_jobs
         SET status = 'COMPLETED', completed_at = NOW()

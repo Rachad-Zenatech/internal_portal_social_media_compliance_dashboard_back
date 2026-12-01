@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/submission_service.py (2419 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
+## services/compliance/submissions/submission_service.py (2420 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - `_json` (def) L128
 - `_account_option` (def) L139
 - `_accounts` (def) L170
@@ -44,67 +44,67 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `add_file` (def) L797
 - `_require_script_stage_allows` (def) L850 - On a post with a script stage, the video waits for the approved script.
 - `_record_file` (def) L858 - Save a stored file to the submission (an upload or a Canva export): replace the main file or script it
-- `_store_canva_export` (def) L961 - Write a Canva export into the submission's storage and record it as the main file.
-- `import_from_canva` (def) L987 - Export a Canva design and add it as the submission's main file, like an upload.
-- `reimport_from_canva` (def) L999 - Bring in the latest revision of the Canva design the main file came from, replacing it.
-- `retranscribe` (def) L1026 - Generate the speech transcript again, e.g.
-- `remove_file` (def) L1053
-- `get_file_for_download` (def) L1079
-- `analysis_pending` (def) L1107 - Whether the post is still being analysed: its video transcript or the text in its images isn't read yet.
-- `reads_failed` (def) L1118 - What of the post couldn't be read (video, image or document), so its wording was never checked.
-- `ai_unavailable` (def) L1131 - Whether the AI couldn't read part of the post, so the check has no score to show.
-- `_unavailable_sql` (def) L1136
-- `_pending_sql` (def) L1140 - SQL for analysis_pending() on a stored check (older checks only have the two parts).
-- `_platform_captions` (def) L1149
-- `_check_text` (def) L1156
-- `check_request` (def) L1160 - The rulebook check request for this submission's scope (rule sets, brand, audience, region, platforms), with the
-- `script_stage_on` (def) L1190 - Video posts created since the script stage existed have their script approved before the video.
-- `approved_script` (def) L1195 - The approved script's text, when the post went through the script stage and it was approved.
-- `_run_check` (def) L1206
-- `_mirror_to_script_version` (def) L1210 - A check saved on the post while its script is with the reviewer is also the script version's check, so both
-- `run_initial_check` (def) L1225
-- `_missing_for_submit` (def) L1262
-- `details_missing` (def) L1307 - What the post still needs before its compliance check, sentiment analysis and public mood can be run.
-- `require_details_complete` (def) L1312 - The three tools read a finished post, so they are refused until its details are filled in.
-- `require_details_complete_for` (def) L1325
-- `_require_not_duplicate` (def) L1329 - The same content and caption, already sent for approval to the same place on the same date, can't be sent
-- `_review_job` (def) L1355
-- `_validate_submit_dates` (def) L1375
-- `_submit_reviewer_ids` (def) L1390
-- `submit_for_review` (def) L1398
-- `dashboard_summary` (def) L1528 - Recent activity and last-30-days compliance insights, over the content the viewer can see: everyone's on
-- `review_queue_counts` (def) L1622 - How many posts are in each Screener tab, for the tab labels (mine=True: only the user's own).
-- `review_queue` (def) L1650 - Submitted posts of every type for one Content Screener tab: everyone's for reviewers, Content Managers and
-- `get_version` (def) L1771 - A past (or the current) submitted version, for looking back at what it was and how it was decided.
-- `get_history` (def) L1820
-- `_reviewer_ids` (def) L1863 - Active users who can review: super admins and roles with "Review & Publish Content".
-- `_suggester_ids` (def) L1896 - Active suggesting reviewers ("Suggest on Content") on any of the brands, who can be attached to a post.
-- `_creator_exclusion` (def) L1901 - Who is left out of the reviewers a post can go to: its creator, except a super admin, who can already review
-- `reviewer_options` (def) L1907 - The people a creator can send content to: reviewers and super admins (on any of the brands, when given).
-- `_review_recipients` (def) L1924 - Who gets a post's review notifications: the reviewers it was sent to (still able to review), or every
-- `_score_line` (def) L1938 - The check's score for a message, or that it's still being analysed.
-- `_check_summary` (def) L1947
-- `_notify_reviewers` (def) L1955
-- `decide_review` (def) L1969
-- `_approved_row_for_reviewer` (def) L1974 - An approved submission the user may manage as a reviewer (not their own upload, unless super admin).
-- `reopen_approved` (def) L1987 - A reviewer takes back an approval (for example a late legal concern) and sends the content to its creator
-- `reschedule_approved` (def) L2053 - A reviewer moves approved content to a new publish time.
-- `_comment_out` (def) L2089
-- `list_comments` (def) L2126
-- `_comment_access` (def) L2136 - Reviewers, suggesting reviewers and the creator can comment and resolve comments.
-- `add_comment` (def) L2145
-- `set_comment_resolved` (def) L2183
-- `delete_comment` (def) L2201
-- `_recheck_one` (def) L2227 - Re-run one item's check and save it wherever it's shown (the post, its script version, its review job).
-- `recheck_open_submissions` (def) L2256 - Re-run the check on content waiting for a reviewer or its creator, so saved scores follow the rulebook.
-    - `describe` (def) L2264
-- `recheck_ai_unavailable` (def) L2290 - Re-run the checks the AI couldn't read (its key out of credits, quota used up, the service down), oldest first.
-    - `describe` (def) L2304
-- `retry_failed_reads` (def) L2330 - Read again the videos, images and documents of open posts that failed because of an outage or a quota, so a
-- `ai_recheck_loop` (def) L2358 - Keep retrying checks the AI couldn't read until it can, so nothing waits on a person to re-run it.
-- `recheck_outdated_on_start` (def) L2379 - On start, re-check open content whose saved check predates the current rulebook or built-in claim checks
-- `schedule_rulebook_recheck` (def) L2395 - Rulebook edits mark saved results stale; checks run only when requested on the page.
-- `recheck_after_transcript` (def) L2400 - When a video's transcript is ready, re-run the check so the score includes what's said and shown.
-- `recheck_after_image_text` (def) L2406 - When an image's text has been read (or couldn't be), re-run the check so the score includes it.
-- `recheck_after_document_text` (def) L2411 - When a script's (or article's) text has been read (or couldn't be), re-run the check so the score includes it.
-- `_recheck_for_file` (def) L2416
+- `_store_canva_export` (def) L962 - Write a Canva export into the submission's storage and record it as the main file.
+- `import_from_canva` (def) L988 - Export a Canva design and add it as the submission's main file, like an upload.
+- `reimport_from_canva` (def) L1000 - Bring in the latest revision of the Canva design the main file came from, replacing it.
+- `retranscribe` (def) L1027 - Generate the speech transcript again, e.g.
+- `remove_file` (def) L1054
+- `get_file_for_download` (def) L1081
+- `analysis_pending` (def) L1109 - Whether the post is still being analysed: its video transcript or the text in its images isn't read yet.
+- `reads_failed` (def) L1120 - What of the post couldn't be read (video, image or document), so its wording was never checked.
+- `ai_unavailable` (def) L1133 - Whether the AI couldn't read part of the post, so the check has no score to show.
+- `_unavailable_sql` (def) L1138
+- `_pending_sql` (def) L1142 - SQL for analysis_pending() on a stored check (older checks only have the two parts).
+- `_platform_captions` (def) L1151
+- `_check_text` (def) L1158
+- `check_request` (def) L1162 - The rulebook check request for this submission's scope (rule sets, brand, audience, region, platforms), with the
+- `script_stage_on` (def) L1192 - Video posts created since the script stage existed have their script approved before the video.
+- `approved_script` (def) L1197 - The approved script's text, when the post went through the script stage and it was approved.
+- `_run_check` (def) L1208
+- `_mirror_to_script_version` (def) L1212 - A check saved on the post while its script is with the reviewer is also the script version's check, so both
+- `run_initial_check` (def) L1227
+- `_missing_for_submit` (def) L1264
+- `details_missing` (def) L1309 - What the post still needs before its compliance check, sentiment analysis and public mood can be run.
+- `require_details_complete` (def) L1314 - The three tools read a finished post, so they are refused until its details are filled in.
+- `require_details_complete_for` (def) L1327
+- `_require_not_duplicate` (def) L1331 - The same content and caption, already sent for approval to the same place on the same date, can't be sent
+- `_review_job` (def) L1357
+- `_validate_submit_dates` (def) L1377
+- `_submit_reviewer_ids` (def) L1392
+- `submit_for_review` (def) L1400
+- `dashboard_summary` (def) L1530 - Recent activity and last-30-days compliance insights, over the content the viewer can see: everyone's on
+- `review_queue_counts` (def) L1624 - How many posts are in each Screener tab, for the tab labels (mine=True: only the user's own).
+- `review_queue` (def) L1652 - Submitted posts of every type for one Content Screener tab: everyone's for reviewers, Content Managers and
+- `get_version` (def) L1773 - A past (or the current) submitted version, for looking back at what it was and how it was decided.
+- `get_history` (def) L1822
+- `_reviewer_ids` (def) L1865 - Active users who can review: super admins and roles with "Review & Publish Content".
+- `_suggester_ids` (def) L1898 - Active suggesting reviewers ("Suggest on Content") on any of the brands, who can be attached to a post.
+- `_creator_exclusion` (def) L1903 - Who is left out of the reviewers a post can go to: its creator, except a super admin, who can already review
+- `reviewer_options` (def) L1909 - The people a creator can send content to: reviewers and super admins (on any of the brands, when given).
+- `_review_recipients` (def) L1926 - Who gets a post's review notifications: the reviewers it was sent to (still able to review), or every
+- `_score_line` (def) L1940 - The check's score for a message, or that it's still being analysed.
+- `_check_summary` (def) L1949
+- `_notify_reviewers` (def) L1957
+- `decide_review` (def) L1971
+- `_approved_row_for_reviewer` (def) L1976 - An approved submission the user may manage as a reviewer (not their own upload, unless super admin).
+- `reopen_approved` (def) L1989 - A reviewer takes back an approval (for example a late legal concern) and sends the content to its creator
+- `reschedule_approved` (def) L2055 - A reviewer moves approved content to a new publish time.
+- `_comment_out` (def) L2091
+- `list_comments` (def) L2128
+- `_comment_access` (def) L2138 - Reviewers, suggesting reviewers and the creator can comment and resolve comments.
+- `add_comment` (def) L2147
+- `set_comment_resolved` (def) L2184
+- `delete_comment` (def) L2202
+- `_recheck_one` (def) L2228 - Re-run one item's check and save it wherever it's shown (the post, its script version, its review job).
+- `recheck_open_submissions` (def) L2257 - Re-run the check on content waiting for a reviewer or its creator, so saved scores follow the rulebook.
+    - `describe` (def) L2265
+- `recheck_ai_unavailable` (def) L2291 - Re-run the checks the AI couldn't read (its key out of credits, quota used up, the service down), oldest first.
+    - `describe` (def) L2305
+- `retry_failed_reads` (def) L2331 - Read again the videos, images and documents of open posts that failed because of an outage or a quota, so a
+- `ai_recheck_loop` (def) L2359 - Keep retrying checks the AI couldn't read until it can, so nothing waits on a person to re-run it.
+- `recheck_outdated_on_start` (def) L2380 - On start, re-check open content whose saved check predates the current rulebook or built-in claim checks
+- `schedule_rulebook_recheck` (def) L2396 - Rulebook edits mark saved results stale; checks run only when requested on the page.
+- `recheck_after_transcript` (def) L2401 - When a video's transcript is ready, re-run the check so the score includes what's said and shown.
+- `recheck_after_image_text` (def) L2407 - When an image's text has been read (or couldn't be), re-run the check so the score includes it.
+- `recheck_after_document_text` (def) L2412 - When a script's (or article's) text has been read (or couldn't be), re-run the check so the score includes it.
+- `_recheck_for_file` (def) L2417

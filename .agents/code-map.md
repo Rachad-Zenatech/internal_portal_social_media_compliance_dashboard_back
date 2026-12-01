@@ -168,6 +168,7 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__check_snapshot_feedback.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__check_snapshot_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__creator_dismissal_service.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__creator_text_edit.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__creator_write_guard.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__delegation_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__disconnected_analysis.md | 1 | 1 KB |
@@ -229,7 +230,7 @@ to find the right file.
 | .agents/code-map/tools__ai.md | 3 | 1 KB |
 | .agents/code-map/tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/tools__compliance__analytics.md | 4 | 5 KB |
-| .agents/code-map/tools__compliance__submissions.md | 17 | 25 KB |
+| .agents/code-map/tools__compliance__submissions.md | 17 | 26 KB |
 | .agents/code-map/tools__microsoft_graph.md | 1 | 1 KB |
 | .agents/code-map/tools__notifications.md | 3 | 2 KB |
 | .agents/code-map/tools__shared__auth.md | 4 | 5 KB |

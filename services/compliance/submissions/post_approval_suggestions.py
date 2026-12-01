@@ -45,9 +45,10 @@ async def enrich(items, rows, user_id):
             if hasattr(item, name):
                 setattr(item, name, False)
         item.review_decision_pending = False
+        item.can_join_live_review = row["status"] == "IN_REVIEW" and row["created_by"] == user_id
         item.suggestions_until = review_handoff.deadline(row)
         item.can_suggest_after_approval = bool(
-            row["status"] == "IN_REVIEW" and can_suggest and row["created_by"] != user_id
+            row["status"] == "IN_REVIEW" and (can_suggest or row["created_by"] == user_id)
             and review_handoff.should_hold(row))
     return items
 

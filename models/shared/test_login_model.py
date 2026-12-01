@@ -6,4 +6,4 @@ from pydantic import BaseModel, Field
 
 
 class TestLoginRequest(BaseModel):
-    as_: Literal["creator", "manager", "reviewer", "reviewer2", "reviewer3", "suggester"] = Field(alias="as")
+    as_: Literal["creator", "manager", "reviewer", "reviewer2", "reviewer3"] = Field(alias="as")

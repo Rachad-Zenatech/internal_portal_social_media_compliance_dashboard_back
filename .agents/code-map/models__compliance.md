@@ -97,9 +97,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `PerformanceSummary` (class) L92
 - `PerformanceReport` (class) L106
 
-## models/compliance/post_approval_model.py (18 lines) - The suggestion window following the first approval of a post.
+## models/compliance/post_approval_model.py (20 lines) - The suggestion window following the first approval of a post.
 - `PostApprovalSuggestionFields` (class) L8
-- `PublishingAccess` (class) L14
+- `PublishingAccess` (class) L16
 
 ## models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - `PostTextSave` (class) L9
@@ -303,7 +303,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
 - `SubmissionSteps` (class) L8 - How far a post has got through the five steps a creator works through (see post_steps_service).
 
-## models/compliance/text_suggestion_model.py (51 lines) - Per-change reviewer suggestions; creators decide each change independently.
+## models/compliance/text_suggestion_model.py (52 lines) - Per-change reviewer suggestions; creators decide each change independently.
 - `SuggestionGroup` (class) L7
 - `TextSuggestionSave` (class) L14
 - `TextEditSessionRequest` (class) L23

@@ -153,7 +153,7 @@ def test_resolution_permissions_stale_edits_and_duplicate_decisions():
             state = await service.save_suggestions(row['id'], reviewer, save_request(
                 revision=initial.revision, text='New phrase. Second phrase.', html='<p>New phrase.</p><p>Second phrase.</p>'))
             item = state.suggestions[0]
-            for actor, expected in ((reviewer, 403), (creator, 409)):
+            for actor, expected in ((reviewer, 403),):
                 with pytest.raises(HTTPException) as error:
                     await service.resolve_suggestion(row['id'], item['id'], actor, TextSuggestionDecision(revision=state.revision, decision='ACCEPTED'))
                 assert error.value.status_code == expected
@@ -199,8 +199,8 @@ def test_editing_own_suggestion_updates_its_existing_thread():
             assert state.suggestions[0]['id'] == original_id
             assert len(row['review_text_suggestions']) == 1
             row['status'] = 'IN_REVIEW'
-            hidden = await service.state_for(conn, row, creator)
-            assert not hidden.can_resolve and hidden.suggestions == []
+            visible = await service.state_for(conn, row, creator)
+            assert visible.can_resolve and visible.suggestions[0]["id"] == original_id
             row['current_version'] = 2
             assert service.pending_for(row) == []
     asyncio.run(run())
