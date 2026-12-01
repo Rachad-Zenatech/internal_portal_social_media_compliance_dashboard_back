@@ -178,6 +178,9 @@ SOCIAL_ACCOUNTS = [
     ("LINKEDIN_PAGE", "ZenaTech Inc.", None, _ZT, "ZTG", False),
     # LinkedIn personal profile
     ("LINKEDIN_PROFILE", "Shaun Passley, PhD", None, _CEO, "ZTG", True),
+    # X and Reddit personal profiles
+    ("X_TWITTER", "Shaun Passley, PhD", None, _CEO, "ZTG", True),
+    ("REDDIT", "Shaun Passley, PhD", None, _CEO, "ZTG", True),
     # YouTube
     ("YOUTUBE", "Drone as a Service", None, _DAAS, "ZDR", False),
     ("YOUTUBE", "Drone as the Future Podcast", None, _DAAS, "ZDR", False),

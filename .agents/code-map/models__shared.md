@@ -12,17 +12,17 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `MoveReviewer` (class) L31
 - `UserBrandAccess` (class) L37
 
-## models/shared/oauth_connection_model.py (127 lines) - Pydantic models for Organization, Company, and OAuth connections.
-- `OrganizationBase` (class) L30
-- `OrganizationCreate` (class) L36
-- `Organization` (class) L40
-- `CompanyBase` (class) L47
-- `CompanyCreate` (class) L57
-- `CompanyUpdate` (class) L61
-- `Company` (class) L71
-- `OAuthConnectionCreate` (class) L80
-- `OAuthConnectionUpdate` (class) L94
-- `OAuthConnection` (class) L105 - Safe connection model for public/API responses (secret tokens stripped).
+## models/shared/oauth_connection_model.py (128 lines) - Pydantic models for Organization, Company, and OAuth connections.
+- `OrganizationBase` (class) L31
+- `OrganizationCreate` (class) L37
+- `Organization` (class) L41
+- `CompanyBase` (class) L48
+- `CompanyCreate` (class) L58
+- `CompanyUpdate` (class) L62
+- `Company` (class) L72
+- `OAuthConnectionCreate` (class) L81
+- `OAuthConnectionUpdate` (class) L95
+- `OAuthConnection` (class) L106 - Safe connection model for public/API responses (secret tokens stripped).
 
 ## models/shared/rbac_model.py (146 lines) - rbac model (shared)
 - `UserBase` (class) L10

@@ -19,6 +19,7 @@ OAuthProvider = Literal[
     "INSTAGRAM",
     "YOUTUBE",
     "TIKTOK",
+    "REDDIT",
     # Enterprise Services
     "QUICKBOOKS",
     "ONEDRIVE",
