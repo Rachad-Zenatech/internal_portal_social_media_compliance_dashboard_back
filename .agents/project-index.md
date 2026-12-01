@@ -26,6 +26,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/post_approval_model.py (20 lines) - The suggestion window following the first approval of a post.
 - models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - models/compliance/public_mood_model.py (381 lines) - Public mood: how people online currently feel about the topics a post touches (from social listening), and an AI reading of what that mea...
+- models/compliance/review_comment_model.py (34 lines) - Read-only review comment responses, including archived feedback.
 - models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
 - models/compliance/review_routing_model.py (14 lines) - Brand Content Managers and the reviewers available below their roles.
 - models/compliance/review_score_model.py (10 lines) - Effective review score fields shared by submission and review queue responses.
@@ -335,6 +336,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/request_coalescer.py (50 lines) - Short-lived request sharing for expensive submission-list reads.
 - services/compliance/submissions/review_approval_service.py (89 lines) - Approval gates for a submitted post: saved checks, findings and final approvers.
 - services/compliance/submissions/review_caption_format.py (12 lines) - Preserve safe rich caption formatting during reviewer edits and legacy no-op saves.
+- services/compliance/submissions/review_comment_reader.py (42 lines) - Shared review-comment query and serialization for active and archived feedback.
 - services/compliance/submissions/review_comment_writes.py (18 lines) - Serialize comments with approval so stale tabs cannot write after the deadline.
 - services/compliance/submissions/review_deadline_service.py (235 lines) - Review and revision deadlines.
 - services/compliance/submissions/review_handoff.py (109 lines) - Save a review outcome now; hand the post to its creator after suggestions close.

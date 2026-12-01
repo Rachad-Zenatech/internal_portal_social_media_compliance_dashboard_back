@@ -59,9 +59,9 @@ async def reschedule(submission_id: UUID, data: RescheduleRequest, user_id: Curr
 
 
 @router.get("/{submission_id}/comments", response_model=List[ReviewComment])
-async def list_comments(submission_id: UUID, user_id: CurrentUser):
+async def list_comments(submission_id: UUID, user_id: CurrentUser, include_deleted: bool = False):
     """Review comments on every version, oldest first."""
-    return await svc.list_comments(submission_id, user_id)
+    return await svc.list_comments(submission_id, user_id, include_deleted=include_deleted)
 
 
 @router.post("/{submission_id}/comments", response_model=ReviewComment, status_code=status.HTTP_201_CREATED)

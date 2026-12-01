@@ -139,6 +139,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `XIngestTopicInput` (class) L368
 - `XIngestRequest` (class) L379
 
+## models/compliance/review_comment_model.py (34 lines) - Read-only review comment responses, including archived feedback.
+- `ReviewComment` (class) L8
+
 ## models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
 - `ReviewQueueCounts` (class) L9
 
