@@ -255,6 +255,25 @@ async def _setup_activity(conn):
     """)
 
 
+async def _retire_suggesting_reviewer(conn):
+    async with conn.transaction():
+        role = await conn.fetchrow("""
+            SELECT id, parent_role_id FROM roles WHERE code = 'SUGGESTING_REVIEWER' FOR UPDATE
+        """)
+        if role is None:
+            return
+        await conn.execute("""
+            UPDATE roles SET parent_role_id = $2, updated_at = NOW() WHERE parent_role_id = $1
+        """, role["id"], role["parent_role_id"])
+        await conn.execute("""
+            UPDATE user_roles SET is_active = false WHERE role_id = $1 AND is_active
+        """, role["id"])
+        await conn.execute("""
+            UPDATE roles SET deleted_at = COALESCE(deleted_at, NOW()), is_active = false, updated_at = NOW()
+            WHERE id = $1 AND (deleted_at IS NULL OR is_active IS DISTINCT FROM false)
+        """, role["id"])
+
+
 async def setup():
     pool = get_pool()
     async with pool.acquire() as conn:
@@ -267,6 +286,7 @@ async def setup():
         await _setup_permission_groups(conn)
         await _setup_mcp_permissions(conn)
         await _setup_activity(conn)
+        await _retire_suggesting_reviewer(conn)
         await seed_navigation(conn)
         groups_data, new_group_codes = await seed_permission_groups(conn)
         await seed_roles(conn, groups_data, new_group_codes)

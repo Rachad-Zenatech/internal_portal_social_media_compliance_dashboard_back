@@ -136,8 +136,6 @@ async def seed_roles(conn, groups_data, new_group_codes):
         ("USER", "Content Creator", "Content creator with basic dashboard access", False),
         ("MANAGER", "Content Manager", "Oversees the team's content: sees everyone's submissions and can delete drafts", False),
         ("REVIEWER", "Content Reviewer", "Reviews submitted content, requests changes and approves it for publishing", False),
-        ("SUGGESTING_REVIEWER", "Suggesting Reviewer",
-         "Comments on and suggests edits to the content sent to them. Can't approve, request changes or schedule", False),
     ]
     new_roles = set()
     for r_code, r_name, r_desc, is_sys in roles_data:
@@ -167,7 +165,6 @@ async def seed_roles(conn, groups_data, new_group_codes):
         "USER": {"MAIN_VIEW_DASHBOARD"},
         "MANAGER": {"MAIN_VIEW_DASHBOARD", "CONTENT_MANAGE_DRAFTS", "CONTENT_REVIEW_PUBLISH"},
         "REVIEWER": {"MAIN_VIEW_DASHBOARD", "CONTENT_REVIEW_PUBLISH"},
-        "SUGGESTING_REVIEWER": {"MAIN_VIEW_DASHBOARD", "CONTENT_REVIEW_SUGGEST"},
     }
     all_codes = [c for groups in groups_data.values() for c, *_ in groups]
     for r_code, wanted in default_grants.items():
