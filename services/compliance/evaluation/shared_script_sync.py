@@ -29,6 +29,10 @@ QUEUE = "social_media.share_document.script"
 ROUTING_KEY = "share_document.script.#"
 TEXT_EVENTS = {"content.saved", "change.proposed", "merge.completed"}
 STATUS_EVENTS = {"review.submitted", "review.finalized", "review.decided"}
+ANNOTATION_EVENTS = {
+    "annotation.created", "annotation.updated", "annotation.resolved", "annotation.reopened",
+    "annotation.deleted", "annotation.reply_created", "annotation.reply_updated", "annotation.reply_deleted",
+}
 STATUSES = {"IN_REVIEW", "LEVEL2_REVIEW", "CHANGES_REQUESTED", "APPROVED"}
 
 
@@ -131,6 +135,20 @@ async def handle(payload: Dict[str, Any]) -> None:
         page = await _page(share_id) if share_id else None
         if not page:
             return  # not a script of this portal
+        if event in ANNOTATION_EVENTS:
+            if payload.get("sourceApp") == "social-media-compliance":
+                return  # already broadcast immediately by shared_script_annotations
+            from services.compliance.evaluation import script_doc_realtime as realtime
+            await realtime.publish(
+                page["id"],
+                {
+                    "type": "annotations_changed",
+                    "event": event,
+                    "annotation_id": payload.get("annotationId"),
+                    "source_app": payload.get("sourceApp"),
+                },
+            )
+            return
         if event in TEXT_EVENTS and page["status"] == "IN_REVIEW":
             await _mirror_checkins(page, share_id)
         if event in TEXT_EVENTS or (event in STATUS_EVENTS and payload.get("status") in ("LEVEL2_REVIEW", "APPROVED")):
