@@ -13,7 +13,6 @@ TEST_USERS = {
     "reviewer": ("test.reviewer@example.com", "Test Reviewer", "REVIEWER"),
     "reviewer2": ("test.reviewer2@example.com", "Test Reviewer 2", "REVIEWER"),
     "reviewer3": ("test.reviewer3@example.com", "Test Reviewer 3", "REVIEWER"),
-    "suggester": ("test.suggester@example.com", "Test Suggester", "SUGGESTING_REVIEWER"),
 }
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
 
