@@ -35,7 +35,6 @@ pipelines:
 
       - step:
           name: Deploy to EC2
-          trigger: manual
           deployment: staging
           script:
             - |
