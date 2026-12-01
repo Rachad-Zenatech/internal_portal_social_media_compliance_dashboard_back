@@ -36,7 +36,7 @@ pipelines:
       - step:
           name: Deploy to EC2
           trigger: manual
-          deployment: production
+          deployment: staging
           script:
             - |
               set -euo pipefail
