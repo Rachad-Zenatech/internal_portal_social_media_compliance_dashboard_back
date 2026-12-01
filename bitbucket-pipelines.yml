@@ -32,7 +32,15 @@ pipelines:
               caches:
                 - docker
               script:
-                - docker build -t app-verifier:latest .
+                - DOCKER_BUILDKIT=1 docker build -t app-verifier:latest .
+
+          - step:
+              name: Lint Dockerfile
+              image: atlassian/default-image:4
+              services:
+                - docker
+              script:
+                - docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - < Dockerfile
 
       - step:
           name: Deploy to EC2

@@ -36,9 +36,9 @@ RUN apt-get update \
 COPY requirements.txt .
 # torch from PyTorch's CPU-only index first (the container has no GPU): ~200 MB instead of the multi-GB CUDA build that
 # a plain install pulls. The requirements then find it already installed.
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip pip install --upgrade pip \
+    && pip install torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install -r requirements.txt
 
 # Install Playwright Chromium browser and its system runtime libraries.
 # Store in /ms-playwright with universal permissions for appuser.
