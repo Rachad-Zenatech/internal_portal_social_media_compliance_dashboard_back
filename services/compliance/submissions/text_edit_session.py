@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from postgresql_db.database import get_pool
 from .text_suggestion_access import may_suggest_text as may_edit_text
+from .creator_review_text import may_edit
 
 LEASE_SECONDS = 90
 
@@ -51,7 +52,7 @@ async def change_session(submission_id, user_id, data):
             if data.action == "release":
                 value = None if owns else current
             else:
-                if not await may_edit_text(row, user_id, conn):
+                if not may_edit(row, user_id) and not await may_edit_text(row, user_id, conn):
                     raise HTTPException(403, "Text suggestions are closed or you do not have reviewer access.")
                 if data.action == "renew" or current:
                     require_session(row, user_id, data.session_id)

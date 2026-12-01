@@ -141,6 +141,8 @@ async def check_row(submission_id, user_id):
     """Reviewers may recheck their text edits through the existing compliance endpoint."""
     from services.compliance.submissions import submission_service as subs
     row = await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
+    from .creator_review_text import require_workflow_released
+    require_workflow_released(row, user_id)
     if row["content_type"] == "TEXT_POST" and await may_edit(row, user_id):
         return row
     return await subs._get_owned_row(submission_id, user_id)

@@ -309,6 +309,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/check_snapshot_feedback.py (120 lines) - Bind human labels to immutable findings, rejecting feedback after a racing recheck.
 - services/compliance/submissions/check_snapshot_service.py (108 lines) - Freeze check-time inputs and results; live scores remain owned by their existing services.
 - services/compliance/submissions/creator_dismissal_service.py (67 lines) - Creator dismissal requests that must follow a submission into review.
+- services/compliance/submissions/creator_review_text.py (77 lines) - Creator-only text updates during live review; media and workflow remain locked.
 - services/compliance/submissions/creator_text_edit.py (78 lines) - Creator text-only saves during live review, using the existing lease and revision checks.
 - services/compliance/submissions/creator_write_guard.py (14 lines) - Recheck creator write access while holding the row lock used by submission.
 - services/compliance/submissions/delegation_service.py (141 lines) - Review delegation: a reviewer hands a post in review to someone else.
