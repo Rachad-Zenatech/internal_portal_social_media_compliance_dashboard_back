@@ -36,6 +36,11 @@ class TextSuggestionDecision(BaseModel):
     decision: Literal["ACCEPTED", "REJECTED", "WITHDRAWN"]
 
 
+class TextSuggestionHistoryRequest(BaseModel):
+    revision: str
+    action: Literal["UNDO", "REDO"]
+
+
 class TextSuggestionState(BaseModel):
     text: str
     html: str
@@ -43,8 +48,11 @@ class TextSuggestionState(BaseModel):
     platform: str | None
     platforms: list[str]
     can_suggest: bool
-    can_edit_text: bool = False
     can_resolve: bool
+    can_undo: bool = False
+    can_redo: bool = False
+    history_revision: str | None = None
+    can_edit_text: bool = False
     can_reply: bool = False
     editing: dict | None = None
     pending_count: int = 0
