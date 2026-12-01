@@ -42,6 +42,16 @@ pipelines:
               script:
                 - docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - < Dockerfile
 
+          - step:
+              name: Validate Compose
+              image: atlassian/default-image:4
+              services:
+                - docker
+              script:
+                - touch .env
+                - printf "" > .env.production
+                - docker compose -f docker-compose.prod.yml config --quiet
+
       - step:
           name: Deploy to EC2
           deployment: staging
