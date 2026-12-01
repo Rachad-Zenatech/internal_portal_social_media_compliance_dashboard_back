@@ -23,6 +23,24 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `require_permission` (def) L406 - New API Permission Guard based on PBAC proposal.
     - `dependency` (def) L411
 
+## services/shared/auth/manager_team_policy.py (61 lines) - Shared effective brand policy for managers, reviewers and independent creators.
+- `role_sql` (def) L4
+- `reviewer_sql` (def) L10
+- `manager_valid_sql` (def) L18
+- `brands_sql` (def) L23
+- `effective_brands_sql` (def) L30
+- `profile_query` (def) L35
+- `kind_of` (def) L45
+- `scope_of` (def) L53
+
+## services/shared/auth/manager_team_service.py (93 lines) - Super Admin team assignment and live inherited reviewer brand access.
+- `require_super_admin` (def) L11
+- `get_scope` (def) L17
+- `brand_access` (def) L22
+- `require_brand_edit` (def) L37
+- `teams` (def) L48
+- `move_reviewer` (def) L67
+
 ## services/shared/auth/microsoft_auth_service.py (198 lines) - Microsoft Entra user provisioning and claim mapping.
 - `getCurrentUserFromMicrosoftClaims` (def) L10 - Extract normalized Microsoft identity claims from an ID token payload.
 - `_ensure_microsoft_user_roles` (def) L36 - Ensure the Content Creator role exists and assign initial/default roles for a Microsoft user.
@@ -57,7 +75,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `get_login_activity_logs` (def) L92
 - `log_audit_action` (def) L104
 
-## services/shared/auth/rbac_service.py (702 lines) - rbac service (shared auth)
+## services/shared/auth/rbac_service.py (698 lines) - rbac service (shared auth)
 - `_actor_is_super_admin` (def) L32
 - `_guard_account_change` (def) L38 - Only a super admin may change a super admin's account (anyone else could take it over, e.g.
 - `_public_user` (def) L52
@@ -73,15 +91,15 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `delete_role` (def) L486
 - `get_user_roles` (def) L504
 - `set_user_roles` (def) L513
-- `get_user_brands` (def) L538 - The brands a user works on, plus every active brand to choose from.
-- `set_user_brands` (def) L549 - Replace the brands a user works on.
-- `get_role_navigation_permissions` (def) L575
-- `update_role_navigation_permissions` (def) L585
-- `get_role_mcp_tool_permissions` (def) L607
-- `update_role_mcp_tool_permissions` (def) L616
-- `get_permission_modules` (def) L642
-- `get_role_permission_groups` (def) L680
-- `update_role_permission_groups` (def) L685
+- `get_user_brands` (def) L539
+- `set_user_brands` (def) L543 - Set manager or creator brands; reviewers inherit their manager brands.
+- `get_role_navigation_permissions` (def) L571
+- `update_role_navigation_permissions` (def) L581
+- `get_role_mcp_tool_permissions` (def) L603
+- `update_role_mcp_tool_permissions` (def) L612
+- `get_permission_modules` (def) L638
+- `get_role_permission_groups` (def) L676
+- `update_role_permission_groups` (def) L681
 
 ## services/shared/auth/secret_config.py (18 lines) - Validated secret lookup from environment variables with no hardcoded fallbacks.
 - `require_secret` (def) L6 - Return the first configured secret meeting min_length, or raise RuntimeError.

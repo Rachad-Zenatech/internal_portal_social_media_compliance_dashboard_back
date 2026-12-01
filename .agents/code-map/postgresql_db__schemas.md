@@ -19,6 +19,9 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## postgresql_db/schemas/creator_flag_dismissal_requests_schema.py (22 lines) - Schema for creator requests that a reviewer dismiss a compliance finding.
 - `ensure_creator_flag_dismissal_requests` (def) L4
 
+## postgresql_db/schemas/manager_team_schema.py (11 lines) - Add explicit reporting assignments without guessing teams from shared roles.
+- `setup_manager_teams` (def) L4
+
 ## postgresql_db/schemas/notifications_schema.py (44 lines) - notifications schema (schemas)
 - `ensure_notifications_schema` (def) L26
     - `main` (def) L37
@@ -59,14 +62,14 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 ## postgresql_db/schemas/setup_login_codes_schema.py (28 lines) - One-time sign-in codes: after Microsoft sign-in the browser gets a short-lived code in the redirect (never the session token), and swaps ...
 - `setup` (def) L12
 
-## postgresql_db/schemas/setup_pbac_schema.py (285 lines) - setup pbac schema (schemas)
+## postgresql_db/schemas/setup_pbac_schema.py (287 lines) - setup pbac schema (schemas)
 - `_setup_users` (def) L12
 - `_setup_navigation` (def) L63
 - `_setup_permission_groups` (def) L117
 - `_setup_mcp_permissions` (def) L164
 - `_setup_activity` (def) L196
 - `setup` (def) L258
-- `_main` (def) L275
+- `_main` (def) L277
 
 ## postgresql_db/schemas/setup_performance_schema.py (42 lines) - Post performance: dated snapshots of each published post's numbers on each platform (views, likes, comments, shares, saves, comment senti...
 - `setup` (def) L11

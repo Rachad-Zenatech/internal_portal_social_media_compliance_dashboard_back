@@ -27,6 +27,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/post_text_review_model.py (42 lines) - Reviewers' attributed edits to a text-only post.
 - models/compliance/public_mood_model.py (381 lines) - Public mood: how people online currently feel about the topics a post touches (from social listening), and an AI reading of what that mea...
 - models/compliance/review_queue_model.py (18 lines) - Review queue filters, including the timed feedback workflow and legacy API tabs.
+- models/compliance/review_routing_model.py (14 lines) - Brand Content Managers and the reviewers available below their roles.
 - models/compliance/review_score_model.py (10 lines) - Effective review score fields shared by submission and review queue responses.
 - models/compliance/script_batch_model.py (139 lines) - Script batches: several scripts uploaded in one document, reviewed together, each becoming a post once approved.
 - models/compliance/script_doc_model.py (252 lines) - Script documents: scripts written from a template and reviewed live by several reviewers (see script_doc_service).
@@ -43,16 +44,18 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - models/notifications/notification_model.py (34 lines) - notification model (notifications)
 - models/notifications/review_email_model.py (44 lines) - Small workflow records shared by email selection, scheduling and rendering.
+- models/shared/manager_team_model.py (44 lines) - Explicit reviewer teams; creators retain independent brand access.
 - models/shared/oauth_connection_model.py (127 lines) - Pydantic models for Organization, Company, and OAuth connections.
 - models/shared/rbac_model.py (146 lines) - rbac model (shared)
 - models/shared/test_login_model.py (10 lines) - Only the existing dummy accounts support local test sign-in.
 - postgresql_db/database.py (260 lines) - Optional dotenv import for loading .env and local overrides during development
-- postgresql_db/schema_metadata.py (331 lines) - SQLAlchemy Core schema mirror used ONLY for Alembic autogenerate.
+- postgresql_db/schema_metadata.py (332 lines) - SQLAlchemy Core schema mirror used ONLY for Alembic autogenerate.
 - postgresql_db/schemas/baseline_context_guidance.py (99 lines) - Contextual review guidance applied to baseline compliance rules during schema setup.
 - postgresql_db/schemas/baseline_guidance_upgrades.py (22 lines) - Upgrade untouched baseline guidance without overwriting operator edits or custom rules.
 - postgresql_db/schemas/check_snapshots_schema.py (93 lines) - Immutable inputs, results and human feedback for future compliance learning.
 - postgresql_db/schemas/compliance_rule_tables.py (60 lines) - Create compliance rule tables and their backward-compatible columns.
 - postgresql_db/schemas/creator_flag_dismissal_requests_schema.py (22 lines) - Schema for creator requests that a reviewer dismiss a compliance finding.
+- postgresql_db/schemas/manager_team_schema.py (11 lines) - Add explicit reporting assignments without guessing teams from shared roles.
 - postgresql_db/schemas/notifications_schema.py (44 lines) - notifications schema (schemas)
 - postgresql_db/schemas/pbac_seed.py (208 lines) - Default navigation, permission groups, roles and initial administrators.
 - postgresql_db/schemas/roles_schema.py (28 lines) - Role hierarchy and audit columns for new and existing databases.
@@ -63,7 +66,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - postgresql_db/schemas/setup_graph_sync_schema.py (54 lines) - setup graph sync schema (schemas)
 - postgresql_db/schemas/setup_listening_schema.py (217 lines) - Public mood: topics from the social listening source (Sprout Social, mocked for now), dated snapshots of how people feel about each one, ...
 - postgresql_db/schemas/setup_login_codes_schema.py (28 lines) - One-time sign-in codes: after Microsoft sign-in the browser gets a short-lived code in the redirect (never the session token), and swaps ...
-- postgresql_db/schemas/setup_pbac_schema.py (285 lines) - setup pbac schema (schemas)
+- postgresql_db/schemas/setup_pbac_schema.py (287 lines) - setup pbac schema (schemas)
 - postgresql_db/schemas/setup_performance_schema.py (42 lines) - Post performance: dated snapshots of each published post's numbers on each platform (views, likes, comments, shares, saves, comment senti...
 - postgresql_db/schemas/setup_review_email_schema.py (36 lines) - Durable delivery and activation boundary for review workflow emails.
 - postgresql_db/schemas/setup_script_batches_schema.py (67 lines) - Script batches: a creator uploads one document holding several scripts, a reviewer reviews them all at once, and each approved script bec...
@@ -82,6 +85,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - scripts/brand_manual_download_eval.py (74 lines) - Brand downloads recover evicted files without exposing paths outside brand storage.
 - scripts/brand_manual_image_auth_eval.py (56 lines) - Browser link tokens may read manual artwork, while API and write access remain blocked.
 - scripts/feedback_queue_eval.py (62 lines) - Offline regressions for feedback queue SQL and its public API contract.
+- scripts/manager_teams_eval.py (155 lines) - Manager team policy and isolated PostgreSQL regressions using temporary tables only.
 - scripts/mood_ml.py (144 lines) - Offline tool for the public-mood decision model.
 - scripts/push_local_to_rds.py (159 lines) - Migrate the local Docker PostgreSQL database (or a .dump file) to AWS RDS.
 - scripts/review_handoff_eval.py (347 lines) - Offline deadline checks plus isolated PostgreSQL handoff/concurrency regressions.
@@ -300,6 +304,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/analysis_progress_service.py (195 lines) - How long a post's rulebook check has left.
 - services/compliance/submissions/approval_path_service.py (197 lines) - Approval paths: who gives final approval for which content.
 - services/compliance/submissions/approved_revision.py (54 lines) - Approval returns a post to its creator for final edits and fresh checks.
+- services/compliance/submissions/brand_review_routing.py (59 lines) - Automatically include a brand's managers and constrain optional reviewer choices to their teams.
 - services/compliance/submissions/caption_review_service.py (116 lines) - Read legacy caption revisions; old clients now save pending suggestions rather than direct edits.
 - services/compliance/submissions/check_snapshot_feedback.py (120 lines) - Bind human labels to immutable findings, rejecting feedback after a racing recheck.
 - services/compliance/submissions/check_snapshot_service.py (108 lines) - Freeze check-time inputs and results; live scores remain owned by their existing services.
@@ -332,7 +337,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/review_deadline_service.py (235 lines) - Review and revision deadlines.
 - services/compliance/submissions/review_handoff.py (109 lines) - Save a review outcome now; hand the post to its creator after suggestions close.
 - services/compliance/submissions/review_handoff_release.py (71 lines) - Return posts to their creators automatically when the suggestion window closes.
-- services/compliance/submissions/review_hierarchy_service.py (85 lines) - Review access inherited by Content Managers through the saved role hierarchy.
+- services/compliance/submissions/review_hierarchy_service.py (70 lines) - Review access follows explicit manager teams and their inherited brands.
 - services/compliance/submissions/review_memory_service.py (233 lines) - Review memory: this team's past review decisions, used as precedent when new content is analysed.
 - services/compliance/submissions/review_outcome.py (23 lines) - Review outcome grouping is independent of the creator's remaining editing steps.
 - services/compliance/submissions/revision_steps.py (56 lines) - Revision progress; previous checks remain valid until the media changes.
@@ -343,7 +348,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_content_revision.py (35 lines) - Advance analysis revisions only when saved inputs to the analyses actually change.
 - services/compliance/submissions/submission_fields.py (67 lines) - Field shaping for submission summaries and draft type changes.
 - services/compliance/submissions/submission_list_query.py (95 lines) - SQL for the submission list, including previews and analysis status.
-- services/compliance/submissions/submission_service.py (2454 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
+- services/compliance/submissions/submission_service.py (2419 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
 - services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
@@ -376,11 +381,13 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/notifications/submission_notifications.py (25 lines) - In-app notifications for submission review workflows, shared by posts and scripts.
 - services/notifications/teams_service.py (363 lines) - Microsoft Teams direct messages: the portal's notifications, delivered to people's Teams chat by a bot.
 - services/shared/auth/auth_service.py (446 lines) - Who a token is for: this app only.
+- services/shared/auth/manager_team_policy.py (61 lines) - Shared effective brand policy for managers, reviewers and independent creators.
+- services/shared/auth/manager_team_service.py (93 lines) - Super Admin team assignment and live inherited reviewer brand access.
 - services/shared/auth/microsoft_auth_service.py (198 lines) - Microsoft Entra user provisioning and claim mapping.
 - services/shared/auth/oauth_connection_remote_sync.py (24 lines) - Read optional OAuth connections from the administration portal.
 - services/shared/auth/oauth_connection_service.py (599 lines) - OAuth Connection Management Service Supports hierarchical multi-entity OAuth: Organization -> Companies/Entities -> OAuth connections
 - services/shared/auth/rbac_audit.py (108 lines) - Audit and login activity logging for Social Media Compliance RBAC.
-- services/shared/auth/rbac_service.py (702 lines) - rbac service (shared auth)
+- services/shared/auth/rbac_service.py (698 lines) - rbac service (shared auth)
 - services/shared/auth/secret_config.py (18 lines) - Validated secret lookup from environment variables with no hardcoded fallbacks.
 - services/shared/auth/service_security_policy.py (239 lines) - Enterprise Application Security & Scope Authorization Policy Defines the strict Application-to-Application Access Matrix (Machine-to-Mach...
 - services/shared/auth/test_login_service.py (52 lines) - Local sign-in for the existing, explicitly allowed dummy accounts.
@@ -417,15 +424,16 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - tools/compliance/submissions/source_trust_router.py (27 lines) - Router for people's calls on a post's sources (does a claim match the page? is the page a good source?) and the standing each source's si...
 - tools/compliance/submissions/submission_flag_router.py (81 lines) - Creator dismissal requests and reviewers' calls on compliance flags.
 - tools/compliance/submissions/submission_review_router.py (95 lines) - Review decisions, hand-offs and comments for content submissions.
-- tools/compliance/submissions/submission_router.py (466 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
+- tools/compliance/submissions/submission_router.py (474 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
 - tools/compliance/submissions/text_suggestion_router.py (38 lines) - Persist individual reviewer suggestions and creator decisions.
 - tools/microsoft_graph/graph_router.py (46 lines) - Graph User Search Router Exposes a search endpoint that proxies Microsoft Graph /v1.0/users?$search=...
 - tools/notifications/message_hub_router.py (70 lines) - Message Hub endpoints for the topbar servers dropdown (mounted at /api/message-hub, authenticated).
 - tools/notifications/notification_router.py (100 lines) - notification router (notifications)
 - tools/notifications/teams_router.py (55 lines) - Microsoft Teams: the endpoint the bot's messages arrive on, and a person's own on/off switch for them.
 - tools/shared/auth/auth_router.py (387 lines) - auth router (shared auth)
+- tools/shared/auth/manager_team_router.py (22 lines) - Explicit reviewer team endpoints; service authorization requires Super Admin.
 - tools/shared/auth/oauth_router.py (224 lines) - Social Media Channels & Integrations Router Manages Organization -> Company -> Social Media Channel Connections.
-- tools/shared/auth/rbac_router.py (237 lines) - rbac router (shared auth)
+- tools/shared/auth/rbac_router.py (240 lines) - rbac router (shared auth)
 - tools/shared/core/log_router.py (74 lines) - log router (shared core)
 - tools/shared/core/observability.py (137 lines) - observability (shared core)
 - tools/shared/core/search.py (157 lines) - Static system pages for quick navigation search with explicit permission codes

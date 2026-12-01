@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from fastapi.responses import FileResponse, StreamingResponse
 
 from models.compliance.canva_model import CanvaImportRequest, CanvaReimportRequest
+from models.compliance.review_routing_model import BrandReviewRouting
 from models.compliance.caption_model import CaptionSuggestions, CaptionSuggestRequest
 from models.compliance.public_mood_model import CorrectionIn, MoodFeedbackIn, PublicMood, SentimentCorrectionIn, UnrelatedIn
 from models.compliance.sentiment_model import FindingFeedback, FindingFeedbackIn, SentimentAnalysis
@@ -92,6 +93,13 @@ async def list_reviewers(user_id: CurrentUser, brand_code: Annotated[List[str], 
     """Reviewers and super admins a creator can send content to (on any of the brands, when given; repeat
     brand_code for a post on several brands)."""
     return await svc.reviewer_options(user_id, brand_code or None)
+
+
+@router.get("/review-routing", response_model=BrandReviewRouting)
+async def review_routing(user_id: CurrentUser, brand_code: Annotated[List[str], Query(max_length=20)] = []):
+    """Assigned brand managers, with optional reviewers from their saved role hierarchy."""
+    from services.compliance.submissions import brand_review_routing
+    return await brand_review_routing.options(user_id, brand_code)
 
 
 @router.get("/hashtags", response_model=HashtagLibrary)

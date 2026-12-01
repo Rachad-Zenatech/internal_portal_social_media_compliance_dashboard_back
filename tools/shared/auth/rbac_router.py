@@ -24,7 +24,10 @@ from services.shared.auth.auth_service import (
 )
 from postgresql_db.database import fetch_all
 
+from .manager_team_router import router as team_router
+
 router = APIRouter()
+router.include_router(team_router)
 
 # --- AUTHENTICATION DEPENDENCY ---
 async def get_current_user_id(
@@ -169,7 +172,7 @@ async def update_user_roles(id: UUID, req: SetRolesRequest, user_id: UUID = Depe
 # --- USER BRAND ACCESS ---
 @router.get("/configuration/users/{id}/brands")
 async def list_user_brands(id: UUID, user_id: UUID = Depends(require_permission("CONFIG_USER_ROLE_ASSIGNMENT_READ"))):
-    """The brands a user works on (empty: all brands) and the brands to choose from."""
+    """Effective brands, including reviewer inheritance, and available brand choices."""
     return await get_user_brands(id)
 
 class SetBrandsRequest(BaseModel):
@@ -177,7 +180,7 @@ class SetBrandsRequest(BaseModel):
 
 @router.put("/configuration/users/{id}/brands")
 async def update_user_brands(id: UUID, req: SetBrandsRequest, user_id: UUID = Depends(require_permission("CONFIG_USER_ROLE_ASSIGNMENT_UPDATE"))):
-    """Set the brands a user works on; they only see other people's content for these. Empty: all brands."""
+    """Set manager or creator brands. Empty means none for managers and all for creators."""
     try:
         return await set_user_brands(id, req.brand_codes, actor_id=user_id)
     except PermissionError as e:

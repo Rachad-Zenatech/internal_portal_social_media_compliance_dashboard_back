@@ -270,30 +270,10 @@ async def _can_see_team_content(user_id: UUID) -> bool:
 
 
 async def _brand_scope(user_id: UUID) -> Optional[List[str]]:
-    """The brand codes the user works on, or None when they work on every brand: super admins, and anyone who
-    hasn't been assigned to specific brands. Other people's content outside these brands is hidden from them. A
-    suggesting reviewer works on no brand (an empty list): they see only what was sent to them by name."""
-    if await _is_dev_admin(user_id): return None
-    if await _is_suggester(user_id): return []
-
-    async def load() -> Optional[Tuple[str, ...]]:
-        row = await fetch_one(
-            """
-            SELECT u.is_super_admin,
-                   coalesce(array_agg(ub.brand_code) FILTER (WHERE ub.brand_code IS NOT NULL), '{}') AS brands
-            FROM users u LEFT JOIN user_brands ub ON ub.user_id = u.id
-            WHERE u.id = $1
-            GROUP BY u.id
-            """,
-            user_id,
-        )
-        if not row or row["is_super_admin"] or not row["brands"]:
-            return None
-        return tuple(row["brands"])
-
-    brands = await _cached_user_fact(user_id, "brands", load)
-    return list(brands) if brands is not None else None
-
+    from services.shared.auth.manager_team_service import get_scope
+    if await _is_dev_admin(user_id):
+        return None
+    return await get_scope(user_id)
 
 async def _get_owned_row(submission_id: UUID, user_id: UUID, manager_can_read: bool = False) -> Dict[str, Any]:
     """Load a submission the user may access (creator or super admin; managers and reviewers too when
@@ -318,7 +298,7 @@ async def _get_owned_row(submission_id: UUID, user_id: UUID, manager_can_read: b
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
         scope = await _brand_scope(user_id)
         named = user_id in (row.get("reviewer_ids") or []) or row.get("manager_review_access", False)
-        if scope is not None and not set(brands_of(row)) & set(scope) and not named:
+        if scope is not None and not set(brands_of(row)) & set(scope):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
         # Named reviewers, their managers and delegates can open assigned content.
         if row.get("reviewer_ids") and not named:
@@ -697,7 +677,9 @@ async def update_submission(submission_id: UUID, data: SubmissionUpdate, user_id
     if payload.get("reviewer_ids") is not None:
         kept, picked = delegation_service.split_picked_reviewers(row, payload["reviewer_ids"])
         out, on = await _creator_exclusion(row["created_by"]), fields.get("brand_codes", brands_of(row))
-        allowed = set(await _reviewer_ids(exclude=out, brand_codes=on)) | set(await _suggester_ids(exclude=out, brand_codes=on))
+        from .brand_review_routing import manager_rows
+        managers = {person["id"] for person in await manager_rows(on)}
+        allowed = set(await _reviewer_ids(exclude=out, brand_codes=on)) | set(await _suggester_ids(exclude=out, brand_codes=on)) | managers
         if any(r not in allowed for r in picked):
             raise HTTPException(status_code=422, detail="Some of those people can't review content on this brand")
         fields["reviewer_ids"] = kept + picked
@@ -1293,7 +1275,9 @@ async def _missing_for_submit(row: Dict[str, Any]) -> List[str]:
     if not row.get("approval_needed_by") and not (row["status"] == "CHANGES_REQUESTED" and row.get("publish_after_changes")):
         missing.append("approval_needed_by")
     if not row.get("reviewer_ids") and not (row["status"] == "CHANGES_REQUESTED" and row.get("publish_after_changes")):
-        missing.append("reviewer_ids")
+        from .brand_review_routing import manager_rows
+        if not await manager_rows(brands_of(row)):
+            missing.append("reviewer_ids")
     has_main = await fetch_one(
         "SELECT 1 AS ok FROM content_submission_files WHERE submission_id = $1 AND kind = 'MAIN' AND deleted_at IS NULL LIMIT 1",
         row["id"],
@@ -1404,20 +1388,11 @@ def _validate_submit_dates(row, publish_after_changes, missing):
 
 
 async def _submit_reviewer_ids(row, publish_after_changes):
-    # Sent to the reviewers picked (required, see _missing_for_submit) who can still review it, and its final
-    # approvers, who must see it to approve it.
-    reviewer_ids = list(row.get("reviewer_ids") or [])
-    if reviewer_ids and not publish_after_changes:
-        creator_out = await _creator_exclusion(row["created_by"])
-        eligible = set(await _reviewer_ids(exclude=creator_out, brand_codes=brands_of(row)))
-        suggesters = set(await _suggester_ids(exclude=creator_out, brand_codes=brands_of(row)))
-        reviewer_ids = [r for r in reviewer_ids if r in eligible or r in suggesters]
-        if not reviewer_ids:
-            raise HTTPException(status_code=422, detail={
-                "message": "None of the selected reviewers can provide suggestions any more. Pick an active reviewer.",
-                "missing": ["reviewer_ids"],
-            })
-    return reviewer_ids
+    if publish_after_changes:
+        return list(row.get("reviewer_ids") or [])
+    from .brand_review_routing import options, recipient_ids
+    routing = await options(row["created_by"], brands_of(row))
+    return recipient_ids(routing, row.get("reviewer_ids") or [])
 
 
 async def submit_for_review(submission_id: UUID, user_id: UUID, confirm_repost: bool = False) -> Tuple[Submission, ReviewJob]:
@@ -1891,6 +1866,7 @@ async def _reviewer_ids(exclude: Optional[UUID] = None, brand_code: Optional[str
     """Active users who can review: super admins and roles with "Review & Publish Content". With brands, only
     reviewers who work on at least one of them (or on every brand). With group=SUGGEST_GROUP (and no super admins),
     the suggesting reviewers instead."""
+    from services.shared.auth.manager_team_policy import effective_brands_sql
     brands = list(brand_codes or ([brand_code] if brand_code else [])) or None
     rows = await fetch_all(
         """
@@ -1898,8 +1874,7 @@ async def _reviewer_ids(exclude: Optional[UUID] = None, brand_code: Optional[str
         WHERE u.is_active AND u.deleted_at IS NULL AND ($1::uuid IS NULL OR u.id <> $1)
           AND (
             $3::text[] IS NULL OR u.is_super_admin
-            OR NOT EXISTS (SELECT 1 FROM user_brands ub WHERE ub.user_id = u.id)
-            OR EXISTS (SELECT 1 FROM user_brands ub WHERE ub.user_id = u.id AND ub.brand_code = ANY($3::text[]))
+            OR """ + effective_brands_sql("u") + """ && $3::text[]
           )
           AND (
             ($4 AND u.is_super_admin)
@@ -1982,20 +1957,10 @@ async def _notify_reviewers(row: Dict[str, Any], version: int, score_line: str, 
     again = " (resubmitted)" if version > 1 else ""
     who = author["full_name"] if author else "Someone"
     reviewers = await _review_recipients(row, exclude=submitter)
-    approver_ids, _ = _approvers(await approval_path_service.load_rules(), row, _accounts(row))
-    approvers = [a for a in approver_ids if a != submitter]
     await _notify(
-        approvers,
-        f"{row['reference_code']} needs your approval{again}",
-        f"{who} sent \"{row['title']}\" (version {version}) for review, and you give final approval for it. "
-        f"{score_line}",
-        f"/submissions/{row['id']}",
-        row["id"],
-    )
-    await _notify(
-        [r for r in reviewers if r not in approvers],
-        f"{row['reference_code']} is ready for review{again}",
-        f"{who} sent \"{row['title']}\" (version {version}) for review. {score_line}",
+        reviewers,
+        f"{row['reference_code']} is ready for feedback{again}",
+        f"{who} sent \"{row['title']}\" (version {version}) for suggestions. {score_line}",
         f"/submissions/{row['id']}",
         row["id"],
     )
