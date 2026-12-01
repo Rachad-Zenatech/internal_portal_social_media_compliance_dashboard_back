@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from postgresql_db.database import get_pool
 from models.compliance.text_suggestion_model import TextSuggestionState
 from . import text_suggestion_diff as rich
-from .text_suggestion_access import may_suggest_text as may_edit_text, may_resolve_text
+from .text_suggestion_access import may_suggest_text as may_edit_text
 
 
 def items_for(row):
@@ -40,18 +40,19 @@ async def state_for(conn, row, user_id, platform=None):
     text, html = document_for(row, platform)
     items = [item for item in items_for(row) if item["version"] == row["current_version"]]
     can_suggest = await may_edit_text(row, user_id, conn)
-    can_resolve = may_resolve_text(row, user_id)
-    can_reply = await may_reply(row, user_id, conn)
+    from .creator_review_text import may_decide, may_edit
+    can_resolve = may_decide(row, user_id)
+    can_reply = can_suggest or can_resolve or (row["status"] == "CHANGES_REQUESTED" and await may_reply(row, user_id, conn))
     visible = [dict(item, applicable=item.get("document_hash") == rich.fingerprint(document_for(row, item["platform"])[1]),
                     revision=rich.revision(row, document_for(row, item["platform"])[1], []),
                     can_withdraw=item["status"] == "PENDING" and item["author_id"] == str(user_id) and (can_suggest or can_reply))
-               for item in items]
-    return TextSuggestionState(text=text, html=html, platform=platform, platforms=list(row.get("platforms") or []),
+               for item in items if row["status"] != "IN_REVIEW" or can_suggest or row["created_by"] == user_id or item["author_id"] == str(user_id)]
+    from .text_suggestion_history import capabilities
+    return TextSuggestionState(**capabilities(row, items_for(row), user_id), text=text, html=html, platform=platform, platforms=list(row.get("platforms") or []),
                                revision=rich.revision(row, html, []), can_suggest=can_suggest,
-                               can_edit_text=row["created_by"] == user_id and can_suggest,
                                pending_count=len(pending_for(row)) if visible or can_resolve or can_suggest else 0,
                                editing=public_session(row), can_reply=can_reply,
-                               can_resolve=can_resolve, suggestions=visible)
+                               can_resolve=can_resolve, can_edit_text=may_edit(row, user_id), suggestions=visible)
 
 
 async def get_state(submission_id, user_id, platform=None):
@@ -121,8 +122,12 @@ async def resolve_suggestion(submission_id, suggestion_id, user_id, data):
             withdrawing = data.decision == "WITHDRAWN"
             if not withdrawing and row["created_by"] != user_id:
                 raise HTTPException(403, "Only this post's creator can accept or reject text suggestions.")
-            if not withdrawing and not may_resolve_text(row, user_id):
-                raise HTTPException(409, "Suggestions can only be decided during review or final editing.")
+            from .creator_review_text import may_decide
+            if not withdrawing and not may_decide(row, user_id):
+                raise HTTPException(409, "The review window is closing. Wait for the post to return before deciding suggestions.")
+            if data.decision == "ACCEPTED":
+                from .text_edit_session import require_finished
+                require_finished(row)
             items = items_for(row)
             from .text_suggestion_legacy_groups import matches
             item = next((s for s in items if matches(s, suggestion_id) and s["version"] == row["current_version"]), None)
@@ -136,6 +141,8 @@ async def resolve_suggestion(submission_id, suggestion_id, user_id, data):
             require_revision(row, before, item["platform"], data.revision)
             if item["status"] != "PENDING":
                 raise HTTPException(409, "This suggestion has already been decided.")
+            from .text_suggestion_history import snapshot, record
+            before_decision = snapshot(row, items)
             updated = dict(row)
             if data.decision == "ACCEPTED":
                 if item["document_hash"] != rich.fingerprint(before):
@@ -151,6 +158,8 @@ async def resolve_suggestion(submission_id, suggestion_id, user_id, data):
             await subs._add_event(conn, submission_id, "TEXT_SUGGESTION_DECIDED", ("Author withdrew" if withdrawing else "Creator " + data.decision.lower()) + " a text suggestion", user_id,
                                   {"version": row["current_version"], "suggestion_id": item["id"], "decision": data.decision})
             updated["review_text_suggestions"] = items
+            if not withdrawing:
+                await record(conn, updated, before_decision, items, user_id, item["id"], data.decision)
             return await state_for(conn, updated, user_id, item["platform"])
 
 

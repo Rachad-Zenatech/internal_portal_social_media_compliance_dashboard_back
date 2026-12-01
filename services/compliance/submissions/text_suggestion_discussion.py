@@ -9,7 +9,8 @@ from .text_suggestion_access import may_suggest_text as may_edit_text
 async def may_reply(row, user_id, conn):
     from . import submission_service as subs
     if row["status"] == "IN_REVIEW":
-        return await may_edit_text(row, user_id, conn)
+        from .creator_review_text import may_edit
+        return may_edit(row, user_id) or await may_edit_text(row, user_id, conn)
     if row["status"] == "CHANGES_REQUESTED":
         return row["created_by"] == user_id
     return False

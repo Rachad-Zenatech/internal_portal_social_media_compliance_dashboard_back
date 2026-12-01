@@ -18,7 +18,7 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `get_default_sender_name` (def) L16
 - `get_sendgrid_api_key` (def) L23 - Retrieve SendGrid API key from environment.
 - `send_email` (def) L31 - Send an email via SendGrid v3 API.
-- `_render_base_email` (def) L126 - Renders standard ZenaTech branded HTML email template.
+- `_render_base_email` (def) L126 - Render email-safe cards using the portal's blue and light neutral palette.
 - `send_compliance_alert_email` (def) L190 - Notify reviewer/creator about an AI compliance flag.
 
 ## services/notifications/mqtt_presence.py (325 lines) - MQTT Service Presence & Event-Driven Messaging Component for Social Media Compliance.

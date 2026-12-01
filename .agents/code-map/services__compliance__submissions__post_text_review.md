@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/post_text_review.py (158 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
+## services/compliance/submissions/post_text_review.py (160 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
 - `require_text_post` (def) L11
 - `may_edit` (def) L16
 - `edits_for` (def) L21
@@ -19,4 +19,4 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `lock_upload` (def) L128
 - `require_empty_attachments` (def) L133
 - `check_row` (def) L140 - Reviewers may recheck their text edits through the existing compliance endpoint.
-- `store_check` (def) L149
+- `store_check` (def) L151

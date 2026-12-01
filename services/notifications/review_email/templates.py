@@ -1,4 +1,4 @@
-"""Short, accessible workflow emails using the admin dashboard's branded SendGrid shell."""
+"""Short, accessible workflow emails styled to match the social media portal."""
 from html import escape
 from services.notifications.email_service import _render_base_email
 from services.notifications.review_email.config import portal_url, when
@@ -15,10 +15,11 @@ def _item_html(item: dict, time_zone: str | None = None) -> str:
     url = escape(portal_url(item["path"]), quote=True)
     label = escape(f"{item['kind']} - {item['reference']}")
     due = escape(when(date_value(item.get("due_at")), time_zone))
-    return (f'<li style="margin:0 0 16px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">'
-            f'<div style="font-size:12px;color:#64748b;">{label}</div><strong>{escape(item["title"])}</strong>'
-            f'<div style="font-size:13px;margin:4px 0 10px;">Due: {due}</div>'
-            f'<a href="{url}" style="color:#245a9e;font-weight:600;">Open {item["kind"].lower()} &rarr;</a></li>')
+    return (f'<li style="list-style:none;margin:0 0 12px;padding:18px;background:#ffffff;border:1px solid #dbe3ef;border-left:3px solid #2563eb;border-radius:10px;">'
+            f'<div style="font-size:11px;line-height:18px;color:#64748b;">{label}</div>'
+            f'<div style="margin:4px 0 12px;font-size:15px;line-height:22px;font-weight:600;color:#0f172a;overflow-wrap:anywhere;word-break:break-word;">{escape(item["title"])}</div>'
+            f'<div style="padding:10px 12px;background:#eff6ff;border:1px solid #dbeafe;border-radius:8px;font-size:12px;line-height:20px;color:#1e40af;"><strong>Deadline</strong><br>{due}</div>'
+            f'<div style="margin-top:12px;"><a href="{url}" style="color:#245a9e;font-size:13px;font-weight:600;text-decoration:underline;">Open {item["kind"].lower()} &rarr;</a></div></li>')
 
 
 def _item_text(item: dict, time_zone: str | None = None) -> str:

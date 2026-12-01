@@ -53,10 +53,8 @@ def grouped_changes(before, after, groups):
 
 
 def equivalent_markup(document):
-    # Tiptap normalizes these equivalent marks when serializing an unchanged document.
-    aliases = {"b": "strong", "i": "em"}
-    document = re.sub(r"<(\/?)(b|i)>", lambda match: "<" + match[1] + aliases[match[2]] + ">", document)
-    return re.sub(r"<\/?span>", "", document)
+    from .text_suggestion_normalization import editor_markup
+    return editor_markup(document)
 
 
 def merge_whitespace(changes, before):

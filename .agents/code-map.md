@@ -13,7 +13,7 @@ to find the right file.
 | .agents/code-map/mcp_tools.md | 3 | 1 KB |
 | .agents/code-map/mcp_tools__compliance.md | 1 | 1 KB |
 | .agents/code-map/mcp_tools__shared.md | 1 | 1 KB |
-| .agents/code-map/models__compliance.md | 32 | 19 KB |
+| .agents/code-map/models__compliance.md | 33 | 19 KB |
 | .agents/code-map/models__notifications.md | 2 | 1 KB |
 | .agents/code-map/models__shared.md | 4 | 2 KB |
 | .agents/code-map/postgresql_db.md | 2 | 2 KB |
@@ -169,6 +169,7 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__check_snapshot_feedback.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__check_snapshot_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__creator_dismissal_service.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__creator_review_text.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__creator_text_edit.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__creator_write_guard.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__delegation_service.md | 1 | 1 KB |
@@ -194,6 +195,7 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__request_coalescer.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__review_approval_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__review_caption_format.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__review_comment_reader.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__review_comment_writes.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__review_deadline_service.md | 1 | 2 KB |
 | .agents/code-map/services__compliance__submissions__review_handoff.md | 1 | 1 KB |
@@ -218,7 +220,9 @@ to find the right file.
 | .agents/code-map/services__compliance__submissions__text_suggestion_diff.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_discussion.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_history.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_legacy_groups.md | 1 | 1 KB |
+| .agents/code-map/services__compliance__submissions__text_suggestion_normalization.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__text_suggestion_service.md | 1 | 1 KB |
 | .agents/code-map/services__compliance__submissions__video_footage_service.md | 1 | 1 KB |
 | .agents/code-map/services__microsoft_graph.md | 2 | 1 KB |

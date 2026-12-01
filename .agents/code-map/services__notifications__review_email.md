@@ -45,8 +45,8 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `run_once` (def) L63
 - `email_loop` (def) L83
 
-## services/notifications/review_email/templates.py (60 lines) - Short, accessible workflow emails using the admin dashboard's branded SendGrid shell.
+## services/notifications/review_email/templates.py (61 lines) - Short, accessible workflow emails styled to match the social media portal.
 - `item_payload` (def) L8
 - `_item_html` (def) L14
-- `_item_text` (def) L24
-- `render` (def) L28
+- `_item_text` (def) L25
+- `render` (def) L29

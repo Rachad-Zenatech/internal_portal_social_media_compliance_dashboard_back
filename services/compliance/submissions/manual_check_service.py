@@ -106,6 +106,8 @@ async def require_sentiment_ready(submission_id, user_id):
     """Video sentiment starts only after a real video is attached; scripts do not require it."""
     from services.compliance.submissions import submission_service as subs
     row = await subs._get_owned_row(submission_id, user_id, manager_can_read=True)
+    from .creator_review_text import require_workflow_released
+    require_workflow_released(row, user_id)
     from services.compliance.sentiment.policy import require_enabled
     require_enabled(row)
     if row.get("content_type") == "VIDEO":

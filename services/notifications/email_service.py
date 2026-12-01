@@ -124,14 +124,14 @@ async def send_email(
 
 
 def _render_base_email(title: str, preheader: str, body_html: str, action_url: Optional[str] = None, action_label: str = "View in Dashboard") -> str:
-    """Renders standard ZenaTech branded HTML email template."""
+    """Render email-safe cards using the portal's blue and light neutral palette."""
     action_btn_html = ""
     if action_url:
         action_btn_html = f"""
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin-top:24px;margin-bottom:24px;">
             <tr>
-                <td align="center" style="border-radius:6px;background-color:#4f46e5;">
-                    <a href="{action_url}" target="_blank" style="display:inline-block;padding:12px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;">
+                <td align="center" style="border-radius:8px;background-color:#2563eb;">
+                    <a href="{action_url}" target="_blank" style="display:inline-block;padding:12px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">
                         {action_label} &rarr;
                     </a>
                 </td>
@@ -146,22 +146,22 @@ def _render_base_email(title: str, preheader: str, body_html: str, action_url: O
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
-    <div style="display:none;font-size:1px;color:#f8fafc;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">
+<body style="margin:0;padding:0;background-color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+    <div style="display:none;font-size:1px;color:#f4f6fb;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">
         {preheader}
     </div>
-    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:#f8fafc;padding:32px 16px;">
+    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;background-color:#f4f6fb;padding:32px 16px;">
         <tr>
             <td align="center">
-                <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 1px 3px 0 rgba(0,0,0,0.05);">
+                <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;max-width:600px;background-color:#ffffff;border-radius:12px;border:1px solid #e2e8f0;border-top:4px solid #2563eb;overflow:hidden;">
                     <!-- Header -->
                     <tr>
-                        <td style="padding:28px 32px;background-color:#0f172a;border-bottom:1px solid #1e293b;">
+                        <td style="padding:24px;background-color:#ffffff;border-bottom:1px solid #e2e8f0;">
                             <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
                                 <tr>
                                     <td>
-                                        <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;">ZenaTech</span>
-                                        <span style="font-size:13px;font-weight:500;color:#94a3b8;margin-left:8px;">Compliance & Collaboration</span>
+                                        <div style="font-size:22px;line-height:28px;font-weight:700;color:#245a9e;letter-spacing:-0.5px;">ZenaTech</div>
+                                        <div style="margin-top:4px;font-size:12px;line-height:18px;color:#64748b;">Social Media Compliance &amp; Collaboration</div>
                                     </td>
                                 </tr>
                             </table>
@@ -169,13 +169,13 @@ def _render_base_email(title: str, preheader: str, body_html: str, action_url: O
                     </tr>
                     <!-- Body -->
                     <tr>
-                        <td style="padding:32px;">
-                            <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:700;color:#0f172a;line-height:1.4;">{title}</h1>
+                        <td style="padding:24px;font-size:14px;line-height:1.65;overflow-wrap:anywhere;word-break:break-word;">
+                            <h1 style="margin:0 0 16px 0;font-size:22px;font-weight:700;color:#0f172a;line-height:1.35;">{title}</h1>
                             {body_html}
                             {action_btn_html}
                             <hr style="border:0;border-top:1px solid #e2e8f0;margin:32px 0 20px 0;">
                             <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5;">
-                                This is an automated notification from the ZenaTech Video Compliance & Collaboration Platform.
+                                ZenaTech Social Media Compliance &amp; Collaboration<br>Automated notification. Open the portal to review the latest updates.
                             </p>
                         </td>
                     </tr>

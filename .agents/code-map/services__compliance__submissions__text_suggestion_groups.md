@@ -4,9 +4,9 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/text_suggestion_groups.py (73 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
+## services/compliance/submissions/text_suggestion_groups.py (71 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
 - `text_positions` (def) L9
 - `html_range` (def) L19
 - `grouped_changes` (def) L27
 - `equivalent_markup` (def) L55
-- `merge_whitespace` (def) L62
+- `merge_whitespace` (def) L60
