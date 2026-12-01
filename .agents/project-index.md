@@ -38,9 +38,9 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - models/compliance/source_trust_model.py (50 lines) - Models for people's calls on sources (does this claim match the page? is the page a good source?) and the standing a site earns from revi...
 - models/compliance/submission_event_model.py (14 lines) - Activity events returned with submission history.
 - models/compliance/submission_input_model.py (20 lines) - Post creation inputs and the optional video script review setting.
-- models/compliance/submission_model.py (598 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
+- models/compliance/submission_model.py (572 lines) - Content Submission Pydantic Models Drafts, file attachments, versions, review jobs and activity for the New Submission flow.
 - models/compliance/submission_steps_model.py (22 lines) - Creator progress through submission and revision steps.
-- models/compliance/text_suggestion_model.py (52 lines) - Per-change reviewer suggestions; creators decide each change independently.
+- models/compliance/text_suggestion_model.py (60 lines) - Per-change reviewer suggestions; creators decide each change independently.
 - models/compliance/video_footage_model.py (7 lines) - An explicit Yes/No declaration; None means the creator has not answered.
 - models/notifications/notification_model.py (34 lines) - notification model (notifications)
 - models/notifications/review_email_model.py (44 lines) - Small workflow records shared by email selection, scheduling and rendering.
@@ -78,7 +78,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - postgresql_db/schemas/setup_submissions_schema.py (302 lines) - Setup Content Submission Schema Creates content_submissions with their files, versions, review jobs and activity events, and (in developm...
 - postgresql_db/schemas/setup_teams_schema.py (40 lines) - Microsoft Teams direct messages: where each person's chat with the portal's bot is, so notifications can reach them there.
 - postgresql_db/schemas/submission_tables_schema.py (490 lines) - Submission table definitions, grouped by the feature records they store.
-- postgresql_db/schemas/text_suggestions_schema.py (8 lines) - Additive storage for versioned per-change text suggestions, serialized by the post row lock.
+- postgresql_db/schemas/text_suggestions_schema.py (9 lines) - Additive storage for versioned per-change text suggestions, serialized by the post row lock.
 - postgresql_db/schemas/video_footage_schema.py (12 lines) - Additive video-footage declaration and cached local disclosure scan.
 - postgresql_db/schemas/zenatech_brand_guideline.py (88 lines) - ZenaTech brand references transcribed from ZenaTech_Guideline.pdf (eight-page quick guide).
 - scripts/ai_safety_eval.py (193 lines) - AI safety evaluation: input screening, PII redaction, streamed redaction, model routing and the semantic cache's number guard, checked ag...
@@ -323,14 +323,14 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/image_source_checks.py (102 lines) - Find candidate sources while keeping each source's compliance verdict separate.
 - services/compliance/submissions/image_source_search.py (159 lines) - Find a cited source on the web: Gemini Google Search grounding first, then search APIs (Serper or Google CSE) when configured, then the s...
 - services/compliance/submissions/image_source_service.py (387 lines) - Scan an image for source citations (URLs or named title + date references), locate the source on the web, and scrape/verify it.
-- services/compliance/submissions/manual_check_service.py (146 lines) - Manual compliance checks: reuse current results and only finish explicitly requested runs.
+- services/compliance/submissions/manual_check_service.py (148 lines) - Manual compliance checks: reuse current results and only finish explicitly requested runs.
 - services/compliance/submissions/media_declaration_service.py (12 lines) - Required creator declarations for uploaded media.
 - services/compliance/submissions/media_freshness.py (40 lines) - Check freshness follows media revisions, independently of post detail edits.
 - services/compliance/submissions/media_read_status.py (13 lines) - Unread media recorded in a submission's saved compliance check.
 - services/compliance/submissions/pending_check_recovery.py (179 lines) - Recover explicitly requested checks whose media finished before the pending result was saved.
 - services/compliance/submissions/post_approval_suggestions.py (106 lines) - Allow suggestions until the deadline without changing the first approval.
 - services/compliance/submissions/post_steps_service.py (137 lines) - The five steps a creator works through, and how far each post has got.
-- services/compliance/submissions/post_text_review.py (158 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
+- services/compliance/submissions/post_text_review.py (160 lines) - Legacy revision history and review helpers; reviewer saves now create pending text suggestions.
 - services/compliance/submissions/request_coalescer.py (50 lines) - Short-lived request sharing for expensive submission-list reads.
 - services/compliance/submissions/review_approval_service.py (89 lines) - Approval gates for a submitted post: saved checks, findings and final approvers.
 - services/compliance/submissions/review_caption_format.py (12 lines) - Preserve safe rich caption formatting during reviewer edits and legacy no-op saves.
@@ -349,17 +349,17 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/compliance/submissions/submission_content_revision.py (35 lines) - Advance analysis revisions only when saved inputs to the analyses actually change.
 - services/compliance/submissions/submission_fields.py (67 lines) - Field shaping for submission summaries and draft type changes.
 - services/compliance/submissions/submission_list_query.py (95 lines) - SQL for the submission list, including previews and analysis status.
-- services/compliance/submissions/submission_service.py (2420 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
+- services/compliance/submissions/submission_service.py (2386 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - services/compliance/submissions/submission_snapshot.py (39 lines) - The immutable content snapshot stored when a post is submitted for review.
 - services/compliance/submissions/submission_source_state.py (23 lines) - Track the saved source-link inputs of a compliance run, including legacy checks.
-- services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
+- services/compliance/submissions/text_edit_session.py (65 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
 - services/compliance/submissions/text_suggestion_access.py (17 lines) - Proposals use the feedback window; they never grant direct content-editing access.
 - services/compliance/submissions/text_suggestion_alternatives.py (58 lines) - Keep overlapping proposals as attributed alternatives when the creator accepts an edit.
 - services/compliance/submissions/text_suggestion_diff.py (153 lines) - Safe, independent HTML text changes; structural edits are one atomic formatting suggestion.
-- services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.
-- services/compliance/submissions/text_suggestion_groups.py (73 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
+- services/compliance/submissions/text_suggestion_discussion.py (51 lines) - Participant reply threads, serialized independently of the text editor's revision.
+- services/compliance/submissions/text_suggestion_groups.py (71 lines) - Validate editor operation groups against complete sanitized HTML; never trust partial client diffs.
 - services/compliance/submissions/text_suggestion_legacy_groups.py (42 lines) - Read old word-fragment suggestions as one phrase without discarding IDs or replies.
-- services/compliance/submissions/text_suggestion_service.py (179 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
+- services/compliance/submissions/text_suggestion_service.py (188 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
 - services/compliance/submissions/video_footage_service.py (18 lines) - Save the creator's footage answer and invalidate checks only when it changes.
 - services/microsoft_graph/graph_service.py (284 lines) - Microsoft Graph API client for employee profile sync.
 - services/microsoft_graph/graph_sync_job.py (132 lines) - Periodic Microsoft Graph sync for already-known employees.
@@ -378,7 +378,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - services/notifications/review_email/preferences.py (37 lines) - A person's portal and email time zone, independent of Graph-managed fields.
 - services/notifications/review_email/repository.py (92 lines) - Batch reads of current work and committed review decisions; no emails are sent here.
 - services/notifications/review_email/scheduler.py (95 lines) - One 9 a.m.
-- services/notifications/review_email/templates.py (60 lines) - Short, accessible workflow emails using the admin dashboard's branded SendGrid shell.
+- services/notifications/review_email/templates.py (61 lines) - Short, accessible workflow emails styled to match the social media portal.
 - services/notifications/submission_notifications.py (25 lines) - In-app notifications for submission review workflows, shared by posts and scripts.
 - services/notifications/teams_service.py (363 lines) - Microsoft Teams direct messages: the portal's notifications, delivered to people's Teams chat by a bot.
 - services/shared/auth/auth_service.py (446 lines) - Who a token is for: this app only.
@@ -426,7 +426,7 @@ For function and route definitions with their line numbers, grep `.agents/code-m
 - tools/compliance/submissions/submission_flag_router.py (81 lines) - Creator dismissal requests and reviewers' calls on compliance flags.
 - tools/compliance/submissions/submission_review_router.py (95 lines) - Review decisions, hand-offs and comments for content submissions.
 - tools/compliance/submissions/submission_router.py (474 lines) - Content Submission Router Create, save and resume drafts, attach files, submit for compliance review and view history.
-- tools/compliance/submissions/text_suggestion_router.py (44 lines) - Persist individual reviewer suggestions and creator decisions.
+- tools/compliance/submissions/text_suggestion_router.py (56 lines) - Persist individual reviewer suggestions and creator decisions.
 - tools/microsoft_graph/graph_router.py (46 lines) - Graph User Search Router Exposes a search endpoint that proxies Microsoft Graph /v1.0/users?$search=...
 - tools/notifications/message_hub_router.py (70 lines) - Message Hub endpoints for the topbar servers dropdown (mounted at /api/message-hub, authenticated).
 - tools/notifications/notification_router.py (100 lines) - notification router (notifications)

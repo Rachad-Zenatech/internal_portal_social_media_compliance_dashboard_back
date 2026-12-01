@@ -4,7 +4,7 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/submission_service.py (2420 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
+## services/compliance/submissions/submission_service.py (2386 lines) - Content Submission Service Drafts, file storage, versioning, review jobs and activity history for content submissions.
 - `_json` (def) L128
 - `_account_option` (def) L139
 - `_accounts` (def) L170
@@ -89,22 +89,21 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `_approved_row_for_reviewer` (def) L1976 - An approved submission the user may manage as a reviewer (not their own upload, unless super admin).
 - `reopen_approved` (def) L1989 - A reviewer takes back an approval (for example a late legal concern) and sends the content to its creator
 - `reschedule_approved` (def) L2055 - A reviewer moves approved content to a new publish time.
-- `_comment_out` (def) L2091
-- `list_comments` (def) L2128
-- `_comment_access` (def) L2138 - Reviewers, suggesting reviewers and the creator can comment and resolve comments.
-- `add_comment` (def) L2147
-- `set_comment_resolved` (def) L2184
-- `delete_comment` (def) L2202
-- `_recheck_one` (def) L2228 - Re-run one item's check and save it wherever it's shown (the post, its script version, its review job).
-- `recheck_open_submissions` (def) L2257 - Re-run the check on content waiting for a reviewer or its creator, so saved scores follow the rulebook.
-    - `describe` (def) L2265
-- `recheck_ai_unavailable` (def) L2291 - Re-run the checks the AI couldn't read (its key out of credits, quota used up, the service down), oldest first.
-    - `describe` (def) L2305
-- `retry_failed_reads` (def) L2331 - Read again the videos, images and documents of open posts that failed because of an outage or a quota, so a
-- `ai_recheck_loop` (def) L2359 - Keep retrying checks the AI couldn't read until it can, so nothing waits on a person to re-run it.
-- `recheck_outdated_on_start` (def) L2380 - On start, re-check open content whose saved check predates the current rulebook or built-in claim checks
-- `schedule_rulebook_recheck` (def) L2396 - Rulebook edits mark saved results stale; checks run only when requested on the page.
-- `recheck_after_transcript` (def) L2401 - When a video's transcript is ready, re-run the check so the score includes what's said and shown.
-- `recheck_after_image_text` (def) L2407 - When an image's text has been read (or couldn't be), re-run the check so the score includes it.
-- `recheck_after_document_text` (def) L2412 - When a script's (or article's) text has been read (or couldn't be), re-run the check so the score includes it.
-- `_recheck_for_file` (def) L2417
+- `list_comments` (def) L2094
+- `_comment_access` (def) L2104 - Reviewers, suggesting reviewers and the creator can comment and resolve comments.
+- `add_comment` (def) L2113
+- `set_comment_resolved` (def) L2150
+- `delete_comment` (def) L2168
+- `_recheck_one` (def) L2194 - Re-run one item's check and save it wherever it's shown (the post, its script version, its review job).
+- `recheck_open_submissions` (def) L2223 - Re-run the check on content waiting for a reviewer or its creator, so saved scores follow the rulebook.
+    - `describe` (def) L2231
+- `recheck_ai_unavailable` (def) L2257 - Re-run the checks the AI couldn't read (its key out of credits, quota used up, the service down), oldest first.
+    - `describe` (def) L2271
+- `retry_failed_reads` (def) L2297 - Read again the videos, images and documents of open posts that failed because of an outage or a quota, so a
+- `ai_recheck_loop` (def) L2325 - Keep retrying checks the AI couldn't read until it can, so nothing waits on a person to re-run it.
+- `recheck_outdated_on_start` (def) L2346 - On start, re-check open content whose saved check predates the current rulebook or built-in claim checks
+- `schedule_rulebook_recheck` (def) L2362 - Rulebook edits mark saved results stale; checks run only when requested on the page.
+- `recheck_after_transcript` (def) L2367 - When a video's transcript is ready, re-run the check so the score includes what's said and shown.
+- `recheck_after_image_text` (def) L2373 - When an image's text has been read (or couldn't be), re-run the check so the score includes it.
+- `recheck_after_document_text` (def) L2378 - When a script's (or article's) text has been read (or couldn't be), re-run the check so the score includes it.
+- `_recheck_for_file` (def) L2383

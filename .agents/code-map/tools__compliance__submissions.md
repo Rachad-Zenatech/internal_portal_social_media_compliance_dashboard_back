@@ -227,10 +227,12 @@ Each symbol shows its start line (`L<n>`); read from there to the next symbol's 
 - `rate_finding` (def) L460 [PUT /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - A reviewer marks a finding useful or not an issue (their own vote; changing it replaces it).
 - `clear_finding_rating` (def) L468 [DELETE /{submission_id}/sentiment/{analysis_id}/findings/{finding_id}/feedback] - Take back the reviewer's own vote on a finding.
 
-## tools/compliance/submissions/text_suggestion_router.py (44 lines) - Persist individual reviewer suggestions and creator decisions.
+## tools/compliance/submissions/text_suggestion_router.py (56 lines) - Persist individual reviewer suggestions and creator decisions.
 - `get_suggestions` (def) L15 [GET /{submission_id}/text-suggestions]
 - `suggest_text` (def) L20 [POST /{submission_id}/text-suggestions]
 - `decide_suggestion` (def) L25 [PATCH /{submission_id}/text-suggestions/{suggestion_id}]
 - `edit_session` (def) L30 [POST /{submission_id}/text-edit-session]
 - `save_creator_text` (def) L35 [PATCH /{submission_id}/review-text]
 - `reply_to_suggestion` (def) L41 [POST /{submission_id}/text-suggestions/{suggestion_id}/replies]
+- `update_creator_review_text` (def) L46 [PUT /{submission_id}/review-text]
+- `change_suggestion_history` (def) L52 [POST /{submission_id}/text-suggestion-history]

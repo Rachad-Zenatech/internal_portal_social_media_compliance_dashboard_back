@@ -4,6 +4,6 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/text_suggestion_discussion.py (50 lines) - Participant reply threads, serialized independently of the text editor's revision.
+## services/compliance/submissions/text_suggestion_discussion.py (51 lines) - Participant reply threads, serialized independently of the text editor's revision.
 - `may_reply` (def) L9
-- `add_reply` (def) L18
+- `add_reply` (def) L19

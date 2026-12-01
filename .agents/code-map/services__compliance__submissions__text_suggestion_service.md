@@ -4,15 +4,15 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/text_suggestion_service.py (179 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
+## services/compliance/submissions/text_suggestion_service.py (188 lines) - Reviewers propose, creators accept/reject; proposed text never overwrites the original.
 - `items_for` (def) L12
 - `pending_for` (def) L18
 - `suggestions_changed` (def) L22
 - `document_for` (def) L27
 - `state_for` (def) L37
-- `get_state` (def) L57
-- `require_revision` (def) L68
-- `save_suggestions` (def) L73
-- `resolve_suggestion` (def) L112
-- `persist_accepted` (def) L157
-- `require_resolved` (def) L176
+- `get_state` (def) L58
+- `require_revision` (def) L69
+- `save_suggestions` (def) L74
+- `resolve_suggestion` (def) L113
+- `persist_accepted` (def) L166
+- `require_resolved` (def) L185

@@ -4,9 +4,9 @@
 
 Each symbol shows its start line (`L<n>`); read from there to the next symbol's line, not the whole file.
 
-## services/compliance/submissions/text_edit_session.py (64 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
-- `active_session` (def) L11
-- `public_session` (def) L20
-- `require_session` (def) L25
-- `require_finished` (def) L33
-- `change_session` (def) L39
+## services/compliance/submissions/text_edit_session.py (65 lines) - Short renewable post-wide editing lease; reading and suggestion replies stay available.
+- `active_session` (def) L12
+- `public_session` (def) L21
+- `require_session` (def) L26
+- `require_finished` (def) L34
+- `change_session` (def) L40
