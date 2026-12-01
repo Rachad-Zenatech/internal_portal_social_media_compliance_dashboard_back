@@ -44,9 +44,7 @@ pipelines:
 
           - step:
               name: Validate Compose
-              image: atlassian/default-image:4
-              services:
-                - docker
+              image: docker:27-cli
               script:
                 - touch .env
                 - printf "" > .env.production
